@@ -7,13 +7,13 @@ import adotevlKanbanLightJpg from '@/assets/images/project-adotevl-kanban-light.
 import adotevlMarketingJpg from '@/assets/images/project-adotevl-marketing.jpg'
 import adotevlMobileJpg from '@/assets/images/project-adotevl-mobile.jpg'
 import adotevlPetsJpg from '@/assets/images/project-adotevl-pets.jpg'
-import salesCrudClientesJpg from '@/assets/images/project-salescrud-clientes.jpg'
-import salesCrudDashboardJpg from '@/assets/images/project-salescrud-dashboard.jpg'
-import salesCrudFormularioJpg from '@/assets/images/project-salescrud-formulario.jpg'
-import salesCrudJpg from '@/assets/images/project-salescrud.jpg'
-import salesCrudMobileJpg from '@/assets/images/project-salescrud-mobile.jpg'
-import salesCrudModalJpg from '@/assets/images/project-salescrud-modal.jpg'
-import salesCrudVendasJpg from '@/assets/images/project-salescrud-vendas.jpg'
+import easyCaixaClientesJpg from '@/assets/images/project-easycaixa-clientes.jpg'
+import easyCaixaDashboardJpg from '@/assets/images/project-easycaixa-dashboard.jpg'
+import easyCaixaFormularioJpg from '@/assets/images/project-easycaixa-formulario.jpg'
+import easyCaixaJpg from '@/assets/images/project-easycaixa.jpg'
+import easyCaixaMobileJpg from '@/assets/images/project-easycaixa-mobile.jpg'
+import easyCaixaModalJpg from '@/assets/images/project-easycaixa-modal.jpg'
+import easyCaixaVendasJpg from '@/assets/images/project-easycaixa-vendas.jpg'
 import standbyDashboardJpg from '@/assets/images/project-standby-dashboard.jpg'
 import standbyDashboardLightJpg from '@/assets/images/project-standby-dashboard-light.jpg'
 import standbyFuncionariosJpg from '@/assets/images/project-standby-funcionarios.jpg'
@@ -187,11 +187,11 @@ export const projects: Project[] = [
     ],
   },
   {
-    id: 'salescrud',
-    title: 'SalesCRUD',
+    id: 'easycaixa',
+    title: 'EasyCaixa',
     year: 2024,
     status: 'live',
-    liveUrl: 'https://salescrud.netlify.app',
+    liveUrl: 'https://easycaixa.netlify.app',
     stack: ['vue', 'typescript', 'csharp', 'dotnet', 'aspnet', 'tailwind'],
     summary: {
       'pt-BR':
@@ -203,56 +203,58 @@ export const projects: Project[] = [
     // names and prices), so nothing is blurred.
     gallery: [
       {
-        src: salesCrudJpg,
-        alt: {
-          'pt-BR': 'Tela de login do SalesCRUD, com campos de e-mail e senha',
-          en: 'SalesCRUD login screen, with email and password fields',
-        },
-      },
-      {
-        src: salesCrudDashboardJpg,
+        src: easyCaixaJpg,
         alt: {
           'pt-BR':
-            'Dashboard do SalesCRUD, com cards de total de produtos, clientes, vendas e produto mais vendido',
-          en: 'SalesCRUD dashboard, with cards for total products, customers, sales and best-selling product',
+            'Tela de login do EasyCaixa, com abas Entrar e Criar conta, campos de e-mail e senha e painel verde de apresentação',
+          en: 'EasyCaixa login screen, with Sign in and Create account tabs, email and password fields and a green welcome panel',
         },
       },
       {
-        src: salesCrudVendasJpg,
+        src: easyCaixaDashboardJpg,
         alt: {
           'pt-BR':
-            'Tela de Vendas do SalesCRUD, com busca e cards de venda mostrando cliente, produto, quantidade e total',
-          en: 'SalesCRUD Sales screen, with search and sale cards showing customer, product, quantity and total',
+            'Painel do EasyCaixa, com saudação, totais de vendas, clientes e produtos, últimas vendas e o cliente que mais compra',
+          en: 'EasyCaixa dashboard, with a greeting, sales, customer and product totals, latest sales and the top customer',
         },
       },
       {
-        src: salesCrudFormularioJpg,
+        src: easyCaixaVendasJpg,
         alt: {
           'pt-BR':
-            'Formulário de edição de venda do SalesCRUD, com cliente, produto, valor, quantidade e total calculado',
-          en: 'SalesCRUD sale edit form, with customer, product, unit price, quantity and calculated total',
+            'Tela de Vendas do EasyCaixa, com busca, filtro Todas/Minhas e tabela de cliente, produto, quantidade, valores e responsável',
+          en: 'EasyCaixa Sales screen, with search, an All/Mine filter and a table of customer, product, quantity, prices and owner',
         },
       },
       {
-        src: salesCrudModalJpg,
-        alt: {
-          'pt-BR': 'Modal de confirmação de exclusão de venda do SalesCRUD',
-          en: 'SalesCRUD delete-sale confirmation modal',
-        },
-      },
-      {
-        src: salesCrudClientesJpg,
+        src: easyCaixaFormularioJpg,
         alt: {
           'pt-BR':
-            'Tela de Clientes do SalesCRUD, com cards de clientes fictícios e ações de venda, edição e exclusão',
-          en: 'SalesCRUD Customers screen, with cards of fictitious customers and sell, edit and delete actions',
+            'Painel lateral de edição de venda do EasyCaixa sobre a lista, com cliente e produto escolhidos, seletor de quantidade e total calculado',
+          en: 'EasyCaixa sale edit side sheet over the list, with chosen customer and product, a quantity stepper and calculated total',
         },
       },
       {
-        src: salesCrudMobileJpg,
+        src: easyCaixaModalJpg,
         alt: {
-          'pt-BR': 'Três telas do SalesCRUD no celular: login, menu lateral e vendas',
-          en: 'Three SalesCRUD mobile screens: login, side menu and sales',
+          'pt-BR': 'Modal de confirmação de exclusão de venda do EasyCaixa',
+          en: 'EasyCaixa delete-sale confirmation modal',
+        },
+      },
+      {
+        src: easyCaixaClientesJpg,
+        alt: {
+          'pt-BR':
+            'Tela de Clientes do EasyCaixa, com lista de clientes fictícios e ações de vender, editar e excluir',
+          en: 'EasyCaixa Customers screen, with a list of fictitious customers and sell, edit and delete actions',
+        },
+      },
+      {
+        src: easyCaixaMobileJpg,
+        alt: {
+          'pt-BR':
+            'Três telas do EasyCaixa no celular: painel, vendas e produtos, com barra de abas inferior',
+          en: 'Three EasyCaixa mobile screens: dashboard, sales and products, with a bottom tab bar',
         },
       },
     ],
