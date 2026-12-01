@@ -7,7 +7,7 @@ import type ptBR from './pt-BR'
 const en: typeof ptBR = {
   meta: {
     description:
-      'Jhonatan Azevedo, Development Coordinator and full-stack developer. APIs in Python, Go and .NET, microservices and event-driven architecture.',
+      'Custom websites, management systems and automations for small and mid-sized businesses. Jhonatan Azevedo, full-stack developer and Development Coordinator.',
     ogImageAlt: 'Jhonatan Azevedo — Development Coordinator',
     notFoundTitle: 'Page not found',
     notFoundBody: "This stage doesn't exist. Head back to the start and try again.",
@@ -20,21 +20,57 @@ const en: typeof ptBR = {
     close: 'Close menu',
     homeLabel: 'Jhonatan Azevedo, back to top',
     items: {
-      experience: 'Experience',
+      services: 'Services',
       projects: 'Projects',
-      skills: 'Skills',
-      about: 'About',
+      process: 'How I Work',
+      experience: 'Experience',
       contact: 'Contact',
     },
   },
 
   hero: {
-    eyebrow: 'Developer · since 2021',
-    deck: 'From intern to development coordinator in five years, three of them in technical leadership, and I still ship production code.',
-    stack: 'APIs in Python, Go and .NET · DDD, microservices and event-driven architecture',
+    eyebrow: 'Full-stack developer · custom websites and systems',
+    heading: 'Systems and websites that keep your business organised.',
+    deck: 'I coordinate a development team and have been coding since 2021. I build websites, management systems and automations for small and mid-sized businesses, from database to deploy.',
     portraitAlt: 'Jhonatan Azevedo',
-    ctaPrimary: 'See my path',
-    ctaSecondary: 'Get in touch',
+    ctaPrimary: 'Tell me about your project on WhatsApp',
+    ctaSecondary: "I'm a recruiter",
+  },
+
+  whatsapp: {
+    cta: 'Message me on WhatsApp',
+    fab: 'Chat on WhatsApp',
+    messages: {
+      general: "Hi Jhonatan! I saw your website and I'd like to talk about a project.",
+      site: "Hi Jhonatan! I saw your website and I'd like to talk about a website for my business.",
+      system: "Hi Jhonatan! I saw your website and I'd like to talk about a management system.",
+      automation: "Hi Jhonatan! I saw your website and I'd like to automate a task in my business.",
+    },
+  },
+
+  problems: {
+    heading: 'Does Any of This Happen in Your Business?',
+  },
+
+  services: {
+    kicker: 'Services',
+    heading: 'What I Build for You',
+    featured: 'Specialty',
+    cta: 'I want this',
+  },
+
+  process: {
+    kicker: 'How I work',
+    heading: 'From First Chat to a Live System',
+    bandTitle: 'Got a spreadsheet that turned into a system by accident?',
+  },
+
+  faq: {
+    heading: 'Common Questions',
+  },
+
+  recruiter: {
+    divider: 'For recruiters and technical partners',
   },
 
   career: {
@@ -50,8 +86,11 @@ const en: typeof ptBR = {
   },
 
   projects: {
-    heading: 'Projects',
-    deck: "What I've built, from database to deploy.",
+    kicker: 'Delivered projects',
+    heading: 'Systems Running Real Operations',
+    deck: 'From database to deploy, for real clients.',
+    before: 'Before',
+    delivered: 'What I delivered',
     viewLive: 'View Project',
     viewCode: 'View Code',
     moreTitle: 'See More on GitHub',
@@ -111,7 +150,11 @@ const en: typeof ptBR = {
   },
 
   contact: {
-    heading: 'How to Get in Touch',
+    projectKicker: 'I have a project',
+    projectHeading: 'Tell me what slows your operation down.',
+    projectBody: "I reply personally. If a system isn't the answer, I'll tell you.",
+    jobKicker: 'Job or partnership',
+    jobHeading: "Let's talk.",
   },
 
   theme: {
@@ -129,37 +172,13 @@ const en: typeof ptBR = {
     newTab: '(opens in a new tab)',
   },
 
-  mode: {
-    group: 'Visual style',
-    bit: '8-bit visuals, retro game style',
-    hd: 'Modern high-definition visuals',
-  },
-
-  sound: {
-    on: 'Turn sound effects on',
-    off: 'Turn sound effects off',
-  },
-
-  game: {
-    player: 'PLAYER 1',
-    pressStart: 'PRESS START',
-    level: 'LV',
-    stage: 'STAGE',
-    stages: {
-      experience: 'Career map',
-      projects: 'Select a cartridge',
-      skills: 'Inventory',
-      about: 'Character sheet',
-      contact: 'Continue?',
+  labels: {
+    level: 'Level',
+    kickers: {
+      experience: 'Career path',
+      skills: 'Toolbox',
+      about: 'Background',
     },
-    hiScore: 'HI-SCORE',
-    exp: 'EXP',
-    slot: 'SLOT',
-    insert: 'INSERT',
-    yes: 'YES',
-    clear: 'STAGE CLEAR',
-    current: 'YOU ARE HERE',
-    credits: 'CREDITS',
   },
 
   footer: {

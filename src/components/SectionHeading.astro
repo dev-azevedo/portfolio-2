@@ -1,26 +1,18 @@
 ---
-import type { Messages } from '@/i18n'
-
 interface Props {
-  t: Messages
-  /** 1-based stage number, shown as "STAGE 01" / "01". */
-  stage: number
-  /** Game-flavoured name of the stage, e.g. "Career map". */
-  stageName: string
+  kicker: string
   heading: string
   headingId: string
   deck?: string
 }
 
-const { t, stage, stageName, heading, headingId, deck } = Astro.props
-const num = String(stage).padStart(2, '0')
+const { kicker, heading, headingId, deck } = Astro.props
 ---
 
 <div class="heading" data-reveal>
   <p class="kicker">
-    <span class="kicker-num"><span class="only-8bit">{t.game.stage} </span>{num}</span>{' '}
     <span class="rule" aria-hidden="true"></span>{' '}
-    <span>{stageName}</span>
+    <span>{kicker}</span>
   </p>
   <h2 id={headingId}>{heading}</h2>
   {deck && <p class="deck">{deck}</p>}
@@ -51,10 +43,6 @@ const num = String(stage).padStart(2, '0')
 
   :global([data-mode='4k']) h2 {
     font-weight: 700;
-  }
-
-  :global([data-mode='8bit']) h2 {
-    text-shadow: 4px 4px 0 var(--c-shadow);
   }
 
   .deck {

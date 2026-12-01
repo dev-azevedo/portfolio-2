@@ -1,5 +1,4 @@
 ---
-import ModeSwitch from './ModeSwitch.astro'
 import SocialLinks from './SocialLinks.astro'
 import { useI18n } from '@/i18n'
 import type { Locale } from '@/types/content'
@@ -16,12 +15,10 @@ const year = new Date().getFullYear()
 <footer class="footer">
   <div class="container bar">
     <p class="credits">
-      <span class="only-8bit tag" aria-hidden="true">{t.game.credits}</span>
       <span>{t.footer.builtBy}</span>
       <span class="year">© {year}</span>
     </p>
     <div class="end">
-      <ModeSwitch t={t} />
       <nav aria-label={t.footer.links}>
         <SocialLinks locale={locale} />
       </nav>
@@ -33,11 +30,6 @@ const year = new Date().getFullYear()
   .footer {
     border-top: 1px solid var(--line);
     padding-block: 2rem calc(2rem + env(safe-area-inset-bottom));
-  }
-
-  :global([data-mode='8bit']) .footer {
-    border-top: 4px solid var(--line);
-    background: var(--bg-sunken);
   }
 
   .bar {
@@ -62,12 +54,6 @@ const year = new Date().getFullYear()
     flex-wrap: wrap;
     align-items: center;
     gap: 1rem;
-  }
-
-  .tag {
-    font-family: var(--font-display);
-    font-size: 0.5625rem;
-    color: var(--accent);
   }
 
   .year {

@@ -1,0 +1,57 @@
+---
+import Icon from './Icon.astro'
+import { waLink } from '@/data/socials'
+import { useI18n } from '@/i18n'
+import type { Locale } from '@/types/content'
+
+interface Props {
+  locale: Locale
+}
+
+const { locale } = Astro.props
+const { t } = useI18n(locale)
+---
+
+<a
+  href={waLink(t.whatsapp.messages.general)}
+  target="_blank"
+  rel="noopener noreferrer"
+  class="fab"
+  data-cta="fab"
+>
+  <Icon name="simple-icons:whatsapp" label={`${t.whatsapp.fab} ${t.a11y.newTab}`} />
+</a>
+
+<style>
+  .fab {
+    position: fixed;
+    right: max(1.25rem, env(safe-area-inset-right));
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    width: 3.75rem;
+    height: 3.75rem;
+    border-radius: var(--radius-pill);
+    color: oklch(0.2 0.04 155);
+    background: var(--ok);
+    box-shadow: 0 12px 32px -8px oklch(0 0 0 / 0.5);
+    transition: transform var(--dur) var(--ease);
+  }
+
+  .fab :global(.icon) {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  @media (hover: hover) {
+    .fab:hover {
+      color: oklch(0.2 0.04 155);
+      transform: scale(1.06);
+    }
+  }
+
+  .fab:active {
+    transform: scale(0.96);
+  }
+</style>

@@ -1,10 +1,15 @@
 import type { SocialLink } from '@/types/content'
 
-// TODO: the two profile URLs below are still guesses — replace with the real
-// ones. The email is confirmed.
 export const GITHUB_URL = 'https://github.com/dev-azevedo'
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/dev-azevedo'
 export const EMAIL = 'dev.azevedo@outlook.com'
+
+export const WHATSAPP_NUMBER = '5541987674595'
+
+/** wa.me link with a pre-filled message, so each CTA says where the lead came from. */
+export function waLink(message: string): string {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
+}
 
 export const socials: SocialLink[] = [
   {

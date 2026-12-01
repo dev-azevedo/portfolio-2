@@ -41,9 +41,7 @@ const year = (iso: string | null) => (iso ? iso.slice(0, 4) : t.experience.prese
 <section id="experience" class="section" aria-labelledby="experience-heading">
   <div class="container">
     <SectionHeading
-      t={t}
-      stage={1}
-      stageName={t.game.stages.experience}
+      kicker={t.labels.kickers.experience}
       heading={t.experience.heading}
       headingId="experience-heading"
       deck={t.experience.deck}
@@ -63,7 +61,7 @@ const year = (iso: string | null) => (iso ? iso.slice(0, 4) : t.experience.prese
               class:list={['level', { side: lv.level === null, current: lv.current }]}
             >
               <span class="lv-num">
-                {lv.level === null ? '★' : `${t.game.level} ${lv.level}`}
+                {lv.level === null ? '★' : `${t.labels.level} ${lv.level}`}
               </span>
               <span class="lv-title">{l(lv.role.title)}</span>
               <span class="lv-year">
@@ -123,8 +121,7 @@ const year = (iso: string | null) => (iso ? iso.slice(0, 4) : t.experience.prese
                 </p>
                 {lv.current && (
                   <p class="badge">
-                    <span class="only-8bit">{t.game.current}</span>
-                    <span class="only-4k">{t.experience.currentBadge}</span>
+                    {t.experience.currentBadge}
                   </p>
                 )}
               </div>
@@ -134,12 +131,6 @@ const year = (iso: string | null) => (iso ? iso.slice(0, 4) : t.experience.prese
                   <li>{bullet}</li>
                 ))}
               </ul>
-
-              {!lv.current && lv.level !== null && (
-                <p class="clear only-8bit" aria-hidden="true">
-                  ★ {t.game.clear} ★
-                </p>
-              )}
             </article>
           ))
         }
@@ -149,8 +140,6 @@ const year = (iso: string | null) => (iso ? iso.slice(0, 4) : t.experience.prese
 </section>
 
 <script>
-  import { play } from '@/scripts/sound'
-
   document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
     const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
     const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')!)!)
@@ -180,7 +169,6 @@ const year = (iso: string | null) => (iso ? iso.slice(0, 4) : t.experience.prese
         if (next === undefined) return
         event.preventDefault()
         select((next + tabs.length) % tabs.length, true)
-        play('blip')
       })
     })
   })
@@ -294,37 +282,7 @@ const year = (iso: string | null) => (iso ? iso.slice(0, 4) : t.experience.prese
     }
   }
 
-  /* 8-BIT: levels sit on a dotted "world map" path. */
-  :global([data-mode='8bit']) .level {
-    font-size: var(--text-base);
-  }
-
-  :global([data-mode='8bit']) .level[aria-selected='true'] {
-    background: var(--c-dusk);
-    margin: 4px;
-    box-shadow:
-      0 -4px 0 0 var(--accent),
-      0 4px 0 0 var(--accent),
-      -4px 0 0 0 var(--accent),
-      4px 0 0 0 var(--accent);
-  }
-
-  :global([data-mode='8bit']) .level[aria-selected='true'] .lv-num::before {
-    content: '▶ ';
-  }
-
   @media (min-width: 56rem) {
-    :global([data-mode='8bit']) .levels::before {
-      content: '';
-      position: absolute;
-      left: 1.6rem;
-      top: 1rem;
-      bottom: 4.5rem;
-      width: 4px;
-      background: repeating-linear-gradient(var(--line) 0 8px, transparent 8px 16px);
-      z-index: -1;
-    }
-
     :global([data-mode='4k']) .levels::before {
       content: '';
       position: absolute;
@@ -377,11 +335,6 @@ const year = (iso: string | null) => (iso ? iso.slice(0, 4) : t.experience.prese
     align-content: start;
   }
 
-  :global([data-mode='8bit']) .dialog {
-    background: var(--c-night);
-    --panel-line: var(--c-paper);
-  }
-
   @media (prefers-reduced-motion: no-preference) {
     .dialog.is-active {
       animation: panel-in var(--dur) var(--ease) both;
@@ -407,11 +360,6 @@ const year = (iso: string | null) => (iso ? iso.slice(0, 4) : t.experience.prese
     flex: none;
     border-radius: calc(var(--radius) * 0.5);
     object-fit: cover;
-  }
-
-  :global([data-mode='8bit']) .logo {
-    image-rendering: pixelated;
-    box-shadow: 0 0 0 4px var(--line);
   }
 
   .logo-fallback {
@@ -440,18 +388,9 @@ const year = (iso: string | null) => (iso ? iso.slice(0, 4) : t.experience.prese
     border-block: 1px solid var(--line);
   }
 
-  :global([data-mode='8bit']) .dlg-title {
-    border-block: 4px dashed var(--line);
-  }
-
   h3 {
     font-size: var(--text-h3);
     flex-basis: 100%;
-  }
-
-  :global([data-mode='8bit']) h3 {
-    color: var(--accent);
-    line-height: 1.6;
   }
 
   :global([data-mode='4k']) h3 {
@@ -505,21 +444,10 @@ const year = (iso: string | null) => (iso ? iso.slice(0, 4) : t.experience.prese
     background: var(--accent);
   }
 
-  :global([data-mode='8bit']) .bullets li::before {
-    top: 0.45em;
-  }
-
   :global([data-mode='4k']) .bullets li::before {
     width: 6px;
     height: 6px;
     top: 0.65em;
     border-radius: 50%;
-  }
-
-  .clear {
-    font-family: var(--font-display);
-    font-size: 0.625rem;
-    color: var(--ok);
-    text-align: center;
   }
 </style>

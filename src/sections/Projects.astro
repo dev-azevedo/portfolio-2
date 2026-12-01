@@ -18,9 +18,7 @@ const { t } = useI18n(locale)
 <section id="projects" class="section" aria-labelledby="projects-heading">
   <div class="container">
     <SectionHeading
-      t={t}
-      stage={2}
-      stageName={t.game.stages.projects}
+      kicker={t.projects.kicker}
       heading={t.projects.heading}
       headingId="projects-heading"
       deck={t.projects.deck}
@@ -28,17 +26,12 @@ const { t } = useI18n(locale)
 
     <div class="grid">
       {
-        projects.map((project, index) => (
-          <ProjectCard project={project} locale={locale} slotNumber={index + 1} featured={index === 0} />
+        projects.map((project) => (
+          <ProjectCard project={project} locale={locale} />
         ))
       }
 
       <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" class="more panel" data-reveal>
-        <span class="more-slot only-8bit" aria-hidden="true">
-          {t.game.slot}
-          {projects.length + 1} · {t.game.insert}
-          <span class="blink">_</span>
-        </span>
         <Icon name="simple-icons:github" class="more-icon" />
         <span class="more-text">
           <span class="more-title">{t.projects.moreTitle}</span>
@@ -76,8 +69,6 @@ const { t } = useI18n(locale)
 </section>
 
 <script>
-  import { play } from '@/scripts/sound'
-
   interface Frame {
     src: string
     width: number
@@ -136,7 +127,6 @@ const { t } = useI18n(locale)
   function step(delta: number) {
     current = (current + delta + frames.length) % frames.length
     render()
-    play('blip')
   }
 
   function openLightbox(list: Frame[], start: number) {
@@ -156,7 +146,6 @@ const { t } = useI18n(locale)
     if (event.key === 'ArrowLeft') step(-1)
     if (event.key === 'ArrowRight') step(1)
   })
-  dialog.addEventListener('close', () => play('back'))
 </script>
 
 <style>
@@ -165,16 +154,6 @@ const { t } = useI18n(locale)
     gap: clamp(1.5rem, 1rem + 2vw, 2.5rem);
   }
 
-  @media (min-width: 56rem) {
-    .grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      align-items: start;
-    }
-    .grid > :global(.featured),
-    .more {
-      grid-column: 1 / -1;
-    }
-  }
 
   /* --- GitHub tile --- */
 
@@ -192,22 +171,11 @@ const { t } = useI18n(locale)
       transform var(--dur) var(--ease);
   }
 
-  :global([data-mode='8bit']) .more {
-    --panel-line: var(--line);
-    background: var(--bg-sunken);
-  }
 
   :global([data-mode='4k']) .more {
     border-style: dashed;
     border-color: var(--line-strong);
     box-shadow: none;
-  }
-
-  .more-slot {
-    flex-basis: 100%;
-    font-family: var(--font-display);
-    font-size: 0.625rem;
-    color: var(--accent);
   }
 
   .more :global(.more-icon) {
@@ -271,12 +239,6 @@ const { t } = useI18n(locale)
     backdrop-filter: blur(8px);
   }
 
-  :global([data-mode='8bit']) .lightbox::backdrop {
-    backdrop-filter: none;
-    background:
-      repeating-linear-gradient(0deg, oklch(0 0 0 / 0.25) 0 2px, transparent 2px 4px),
-      oklch(0.1 0.04 300 / 0.92);
-  }
 
   .lb-inner {
     height: 100%;
@@ -308,10 +270,6 @@ const { t } = useI18n(locale)
     color: var(--fg-2);
   }
 
-  :global([data-mode='8bit']) .lb-count {
-    font-family: var(--font-display);
-    font-size: 0.625rem;
-  }
 
   .lb-btn {
     display: grid;
@@ -347,12 +305,6 @@ const { t } = useI18n(locale)
     border-radius: calc(var(--radius) * 0.6);
   }
 
-  :global([data-mode='8bit']) .lb-figure img {
-    box-shadow:
-      0 0 0 4px var(--c-paper),
-      0 0 0 8px var(--c-shadow),
-      8px 8px 0 8px var(--c-shadow);
-  }
 
   .lb-figure figcaption {
     max-width: 60ch;
@@ -364,9 +316,6 @@ const { t } = useI18n(locale)
   @media (prefers-reduced-motion: no-preference) {
     .lightbox[open] .lb-figure {
       animation: lb-in 320ms var(--ease-out-quint);
-    }
-    :global([data-mode='8bit']) .lightbox[open] .lb-figure {
-      animation-timing-function: steps(4, end);
     }
   }
 

@@ -49,7 +49,11 @@ export interface Project {
   liveUrl?: string
   repoUrl?: string
   role?: Localized
-  /** The first one doubles as the card cover. */
+  /** Who it was built for, e.g. "Marcenaria · Standby". Omitted for personal projects. */
+  client?: Localized
+  /** The situation before the system — the "Antes" line of a sales case. */
+  problem?: Localized
+  /** The first one doubles as the card cover. Empty while screenshots are pending. */
   gallery: ProjectImage[]
 }
 

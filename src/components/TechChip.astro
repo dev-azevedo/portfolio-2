@@ -70,11 +70,6 @@ const style = skill.color
     font-weight: 500;
   }
 
-  :global([data-mode='8bit']) .chip {
-    font-size: var(--text-sm);
-    padding: 0.125rem 0.5rem;
-  }
-
   /* slot */
   .slot {
     flex-direction: column;
@@ -102,22 +97,6 @@ const style = skill.color
     border-width: 2px;
   }
 
-  :global([data-mode='8bit']) .slot {
-    margin: 4px;
-    box-shadow:
-      inset 4px 4px 0 0 var(--c-shadow),
-      inset -4px -4px 0 0 var(--c-dusk),
-      0 -4px 0 0 var(--line),
-      0 4px 0 0 var(--line),
-      -4px 0 0 0 var(--line),
-      4px 0 0 0 var(--line);
-  }
-
-  :global([data-mode='8bit']) .slot :global(.tech-icon) {
-    /* Hard-edged silhouettes read as sprites. */
-    filter: drop-shadow(3px 3px 0 var(--c-shadow));
-  }
-
   :global([data-mode='4k']) .slot {
     border: var(--border);
     font-weight: 500;
@@ -127,9 +106,6 @@ const style = skill.color
     .slot:hover {
       color: var(--fg);
       background: var(--bg-raised);
-    }
-    :global([data-mode='8bit']) .slot:hover {
-      transform: translateY(-4px);
     }
     :global([data-mode='4k']) .slot:hover {
       transform: translateY(-2px);

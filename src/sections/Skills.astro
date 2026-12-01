@@ -16,9 +16,7 @@ const { t } = useI18n(locale)
 <section id="skills" class="section" aria-labelledby="skills-heading">
   <div class="container">
     <SectionHeading
-      t={t}
-      stage={3}
-      stageName={t.game.stages.skills}
+      kicker={t.labels.kickers.skills}
       heading={t.skills.heading}
       headingId="skills-heading"
       deck={t.skills.deck}
@@ -100,12 +98,6 @@ const { t } = useI18n(locale)
       border-top: 0;
       padding-top: 0;
     }
-    :global([data-mode='8bit']) .bag {
-      border-top: 4px dashed var(--line);
-    }
-    :global([data-mode='8bit']) .bag:first-child {
-      border-top: 0;
-    }
   }
 
   .bag-head {
@@ -144,10 +136,6 @@ const { t } = useI18n(locale)
     font-size: var(--text-sm);
     color: var(--fg-muted);
     font-weight: 400;
-  }
-
-  :global([data-mode='8bit']) .bag-count {
-    font-size: 1.25rem;
   }
 
   .bag-head p {

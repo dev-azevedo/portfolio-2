@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="JA">
-  <rect width="16" height="16" fill="#241a3d"/>
-  <path fill="#f4d35e" d="M3 4h4v1H6v6H5v1H3v-1H2V9h1v1h2V5H3zM9 5h1V4h3v1h1v7h-1V9h-3v3H9zm1 1v2h3V6z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="JA">
+  <rect width="64" height="64" rx="14" fill="#17151c"/>
+  <path fill="#f6f4fa" transform="translate(6.636 46.795) scale(0.04545 -0.04545)" d="M26 -6 8 141Q20 138 31.5 137.0Q43 136 45 136Q75 136 92.5 147.0Q110 158 117.0 182.0Q124 206 124 244V660H286V243Q286 159 262.0 103.0Q238 47 190.0 19.0Q142 -9 70 -9Q55 -9 46.0 -8.0Q37 -7 26 -6Z"/>
+  <path fill="#f6f4fa" transform="translate(19.045 46.795) scale(0.04545 -0.04545)" d="M4 0 225 660H435L655 0H480L332 529H326L177 0ZM129 117V231H550V117Z"/>
+  <path fill="#bb91ff" transform="translate(46.727 46.795) scale(0.04545 -0.04545)" d="M122 -13Q71 -13 45.5 9.0Q20 31 20 77Q20 124 45.5 146.0Q71 168 122 168Q174 168 200.0 146.0Q226 124 226 77Q226 -13 122 -13Z"/>
 </svg>

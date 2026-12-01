@@ -10,21 +10,15 @@ import type { Locale, Project } from '@/types/content'
 interface Props {
   project: Project
   locale: Locale
-  slotNumber: number
-  featured?: boolean
 }
 
-const { project, locale, slotNumber, featured = false } = Astro.props
+const { project, locale } = Astro.props
 const { t, l, fill } = useI18n(locale)
 
 const stack = project.stack.flatMap((id) => skills.filter((skill) => skill.id === id))
 const total = project.gallery.length
 
-// Low-res copies for the 8-BIT screen, upscaled with nearest-neighbour.
-const sprites = await Promise.all(
-  project.gallery.map((image) => getImage({ src: image.src, width: 240, format: 'png' })),
-)
-// Full-size frames for the lightbox, shared by both modes.
+// Full-size frames for the lightbox.
 const large = await Promise.all(
   project.gallery.map((image) => getImage({ src: image.src, width: 1200, format: 'webp' })),
 )
@@ -38,27 +32,19 @@ const lightbox = JSON.stringify(
 )
 ---
 
-<article class:list={['cart panel', { featured }]} data-reveal data-gallery={lightbox}>
+<article class:list={['cart panel', { 'no-shots': total === 0 }]} data-reveal data-gallery={lightbox}>
+  {total > 0 && (
   <div class="screen">
     <button type="button" class="open" data-open aria-label={`${t.projects.openGallery}: ${project.title}`}>
       {
         project.gallery.map((image, i) => (
           <div class:list={['frame', { 'is-active': i === 0 }]} data-frame>
-            <img
-              class="only-8bit sprite"
-              src={sprites[i]!.src}
-              width={sprites[i]!.attributes.width}
-              height={sprites[i]!.attributes.height}
-              alt={l(image.alt)}
-              loading="lazy"
-              decoding="async"
-            />
             <Picture
-              class="only-4k shot"
+              class="shot"
               src={image.src}
               formats={['avif', 'webp']}
               widths={[640, 960, 1200]}
-              sizes={featured ? '(min-width: 64rem) 44rem, 92vw' : '(min-width: 56rem) 36rem, 92vw'}
+              sizes="(min-width: 64rem) 42rem, 92vw"
               alt={l(image.alt)}
               loading="lazy"
             />
@@ -85,15 +71,30 @@ const lightbox = JSON.stringify(
       )
     }
   </div>
+  )}
 
   <div class="label">
     <p class="meta">
-      <span class="only-8bit">{t.game.slot} {slotNumber} ·</span>{' '}
-      <span>{project.year}</span>{' '}
+      {project.client ? <span>{l(project.client)}</span> : <span>{project.year}</span>}
       {project.role && <span>· {l(project.role)}</span>}
     </p>
     <h3>{project.title}</h3>
-    <p class="summary">{l(project.summary)}</p>
+    {
+      project.problem ? (
+        <dl class="case">
+          <div>
+            <dt>{t.projects.before}</dt>
+            <dd>{l(project.problem)}</dd>
+          </div>
+          <div>
+            <dt>{t.projects.delivered}</dt>
+            <dd>{l(project.summary)}</dd>
+          </div>
+        </dl>
+      ) : (
+        <p class="summary">{l(project.summary)}</p>
+      )
+    }
     <ul class="stack" aria-label={t.projects.stackLabel}>
       {
         stack.map((skill) => (
@@ -132,10 +133,18 @@ const lightbox = JSON.stringify(
     overflow: clip;
   }
 
+  /* One project per row on desktop: screenshot beside the case, sides alternating. */
   @media (min-width: 64rem) {
-    .featured {
-      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    .cart {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
       grid-template-rows: none;
+      align-items: center;
+    }
+    .cart:nth-child(even) .screen {
+      order: 2;
+    }
+    .cart.no-shots {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
@@ -168,10 +177,6 @@ const lightbox = JSON.stringify(
     height: 100%;
     object-fit: cover;
     display: block;
-  }
-
-  .sprite {
-    image-rendering: pixelated;
   }
 
   .shot {
@@ -246,62 +251,6 @@ const lightbox = JSON.stringify(
     color: var(--fg-muted);
   }
 
-  /* 8-BIT cartridge: grooved top, screen sunk into a bezel, sticker label. */
-  :global([data-mode='8bit']) .cart {
-    background: #7a6fa3;
-    --panel-line: var(--c-shadow);
-    padding: 20px 14px 14px;
-  }
-
-  :global([data-mode='8bit']) .cart::before {
-    content: '';
-    position: absolute;
-    top: 6px;
-    left: 30%;
-    right: 30%;
-    height: 8px;
-    background: repeating-linear-gradient(90deg, #4f4677 0 6px, transparent 6px 12px);
-  }
-
-  :global([data-mode='8bit']) .screen {
-    box-shadow:
-      inset 0 0 0 4px var(--c-shadow),
-      0 0 0 4px #5b5185;
-    padding: 4px;
-    background: var(--c-shadow);
-  }
-
-  :global([data-mode='8bit']) .controls {
-    border-top: 4px solid var(--c-shadow);
-    background: var(--c-night);
-  }
-
-  :global([data-mode='8bit']) .label {
-    background: var(--c-paper);
-    color: var(--c-night);
-    margin-top: 14px;
-    box-shadow: 4px 4px 0 0 var(--c-shadow);
-    --fg: var(--c-night);
-    --fg-2: #3b2f5e;
-    --fg-muted: #5c4f86;
-    --bg-sunken: #e2d6b6;
-    --accent: #6a3fd9;
-    --accent-hi: #7d55e6;
-    --accent-fg: var(--c-paper);
-    --focus: #6a3fd9;
-  }
-
-  :global([data-mode='8bit']) .label :global(.tech) {
-    --brand: var(--brand-light, var(--fg));
-  }
-
-  @media (min-width: 64rem) {
-    :global([data-mode='8bit']) .featured .label {
-      margin-top: 0;
-      margin-left: 14px;
-    }
-  }
-
   /* --- label --- */
 
   .label {
@@ -320,20 +269,11 @@ const lightbox = JSON.stringify(
     color: var(--fg-muted);
   }
 
-  :global([data-mode='8bit']) .meta {
-    font-family: var(--font-display);
-    font-size: 0.5625rem;
-    color: var(--accent);
-  }
 
   h3 {
     font-size: var(--text-h3);
   }
 
-  :global([data-mode='8bit']) h3 {
-    font-size: clamp(0.875rem, 0.8rem + 0.4vw, 1.125rem);
-    line-height: 1.5;
-  }
 
   :global([data-mode='4k']) h3 {
     font-size: clamp(1.5rem, 1.2rem + 1vw, 2.125rem);
@@ -342,6 +282,26 @@ const lightbox = JSON.stringify(
 
   .summary {
     color: var(--fg-2);
+  }
+
+  .case {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+  }
+
+  .case dt {
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  .case dd {
+    margin: 0.125rem 0 0;
+    color: var(--fg-2);
+  }
+
+  .no-shots {
+    grid-template-rows: auto;
   }
 
   .stack {

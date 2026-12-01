@@ -2,11 +2,16 @@
 import Base from './Base.astro'
 import Footer from '@/components/Footer.astro'
 import Header from '@/components/Header.astro'
+import WhatsAppFab from '@/components/WhatsAppFab.astro'
 import About from '@/sections/About.astro'
 import Contact from '@/sections/Contact.astro'
 import Experience from '@/sections/Experience.astro'
+import Faq from '@/sections/Faq.astro'
 import Hero from '@/sections/Hero.astro'
+import Problems from '@/sections/Problems.astro'
+import Process from '@/sections/Process.astro'
 import Projects from '@/sections/Projects.astro'
+import Services from '@/sections/Services.astro'
 import Skills from '@/sections/Skills.astro'
 import { messages } from '@/i18n'
 import type { Locale } from '@/types/content'
@@ -22,12 +27,47 @@ const t = messages[locale]
 <Base locale={locale}>
   <Header t={t} locale={locale} />
   <main id="main" tabindex="-1">
+    <!-- Sales half: speaks to business owners. -->
     <Hero locale={locale} />
-    <Experience locale={locale} />
+    <Problems locale={locale} />
+    <Services locale={locale} />
     <Projects locale={locale} />
+    <Process locale={locale} />
+    <Faq locale={locale} />
+
+    <!-- Résumé half: recruiters and technical partners. -->
+    <div class="container divider" role="separator" aria-label={t.recruiter.divider}>
+      <span aria-hidden="true">{t.recruiter.divider}</span>
+    </div>
+    <Experience locale={locale} />
     <Skills locale={locale} />
     <About locale={locale} />
+
     <Contact locale={locale} />
   </main>
   <Footer locale={locale} />
+  <WhatsAppFab locale={locale} />
 </Base>
+
+<style>
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding-top: clamp(3rem, 2rem + 3vw, 5rem);
+    font-family: var(--font-mono);
+    font-size: var(--text-kicker);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    text-align: center;
+  }
+
+  .divider::before,
+  .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line-strong);
+  }
+</style>

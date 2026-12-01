@@ -1,15 +1,10 @@
 ---
-import '@fontsource/press-start-2p/latin-400.css'
-import '@fontsource/vt323/latin-400.css'
-import '@fontsource/vt323/latin-ext-400.css'
 import '@fontsource-variable/bricolage-grotesque/wght.css'
 import '@fontsource-variable/instrument-sans/wght.css'
 import '@fontsource-variable/jetbrains-mono/wght.css'
 import '@/styles/global.css'
 
 import { getImage } from 'astro:assets'
-import pressStart from '@fontsource/press-start-2p/files/press-start-2p-latin-400-normal.woff2?url'
-import vt323 from '@fontsource/vt323/files/vt323-latin-400-normal.woff2?url'
 
 import portrait from '@/assets/images/portrait.jpg'
 import { experience } from '@/data/experience'
@@ -74,10 +69,6 @@ const jsonLd = noindex ? null : profileJsonLd(locale, site, new URL(avatar.src, 
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <!-- Default skin is 8-BIT: fetch its two faces before CSS discovers them. -->
-    <link rel="preload" href={pressStart} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={vt323} as="font" type="font/woff2" crossorigin />
-
     <meta property="og:type" content="profile" />
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:url" content={canonical} />
@@ -106,27 +97,21 @@ const jsonLd = noindex ? null : profileJsonLd(locale, site, new URL(avatar.src, 
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 
     <!--
-      Synchronous and inline, before first paint: applies the stored mode and
-      theme so the page never flashes the wrong skin.
+      Synchronous and inline, before first paint: applies the stored theme so
+      the page never flashes the wrong one.
     -->
     <script is:inline>
       ;(function () {
         var root = document.documentElement
         root.classList.add('js')
         try {
-          // ?mode=4k|8bit makes a skin linkable; it also becomes the stored choice.
-          var param = new URLSearchParams(location.search).get('mode')
-          if (param === '4k' || param === '8bit') localStorage.setItem('mode', param)
-          var mode = localStorage.getItem('mode') === '8bit' ? '8bit' : '4k'
           var pref = localStorage.getItem('theme')
           var dark =
             pref === 'dark' ||
             (pref !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-          root.dataset.mode = mode
           root.dataset.theme = dark ? 'dark' : 'light'
-          var color = mode === '8bit' ? '#1d1636' : dark ? '#17151c' : '#fbfafc'
+          var color = dark ? '#17151c' : '#fbfafc'
           document.querySelector('meta[name="theme-color"]').setAttribute('content', color)
-          if (localStorage.getItem('sound') === 'on') root.dataset.sound = 'on'
         } catch (e) {}
       })()
     </script>
@@ -134,7 +119,6 @@ const jsonLd = noindex ? null : profileJsonLd(locale, site, new URL(avatar.src, 
   <body>
     <a class="skip-link btn btn-primary" href="#main">{t.a11y.skip}</a>
     <slot />
-    <div class="crt only-8bit" aria-hidden="true"></div>
     <div class="grain only-4k" aria-hidden="true"></div>
 
     <script>

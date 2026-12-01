@@ -34,7 +34,7 @@ const langs = [
 
   <button
     type="button"
-    class="tool only-4k"
+    class="tool"
     data-theme-toggle
     data-label-dark={t.theme.toDark}
     data-label-light={t.theme.toLight}
@@ -42,19 +42,6 @@ const langs = [
   >
     <Icon name="lucide:sun" class="when-dark" />
     <Icon name="lucide:moon" class="when-light" />
-  </button>
-
-  <button
-    type="button"
-    class="tool only-8bit"
-    data-sound-toggle
-    data-label-on={t.sound.on}
-    data-label-off={t.sound.off}
-    aria-label={t.sound.on}
-    aria-pressed="false"
-  >
-    <Icon name="lucide:volume-2" class="when-on" />
-    <Icon name="lucide:volume-x" class="when-off" />
   </button>
 </div>
 
@@ -112,13 +99,7 @@ const langs = [
   }
 
   :global([data-theme='dark']) .tool :global(.when-light),
-  :global([data-theme='light']) .tool :global(.when-dark),
-  :global([data-sound='on']) .tool :global(.when-off),
-  :global(html:not([data-sound='on'])) .tool :global(.when-on) {
+  :global([data-theme='light']) .tool :global(.when-dark) {
     display: none;
-  }
-
-  :global([data-sound='on']) [data-sound-toggle] {
-    color: var(--accent);
   }
 </style>

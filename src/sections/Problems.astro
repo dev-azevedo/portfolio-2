@@ -1,0 +1,62 @@
+---
+import { problems } from '@/data/sales'
+import { useI18n } from '@/i18n'
+import type { Locale } from '@/types/content'
+
+interface Props {
+  locale: Locale
+}
+
+const { locale } = Astro.props
+const { t, l } = useI18n(locale)
+---
+
+<section class="section section-band" aria-labelledby="problems-heading">
+  <div class="container">
+    <h2 id="problems-heading" data-reveal>{t.problems.heading}</h2>
+    <ul class="grid" data-reveal>
+      {
+        problems.map((problem) => (
+          <li class="panel item">
+            <h3>{l(problem.title)}</h3>
+            <p>{l(problem.body)}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  h2 {
+    font-size: clamp(1.875rem, 1.3rem + 2vw, 2.75rem);
+    font-weight: 700;
+    max-width: 22ch;
+    margin-bottom: clamp(2rem, 1.5rem + 2vw, 3rem);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+  }
+
+  .item {
+    display: grid;
+    align-content: start;
+    gap: 0.625rem;
+    padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  }
+
+  h3 {
+    font-family: var(--font-body);
+    font-size: 1.1875rem;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  p {
+    color: var(--fg-2);
+    font-size: var(--text-sm);
+  }
+</style>

@@ -11,7 +11,7 @@
 const ptBR = {
   meta: {
     description:
-      'Jhonatan Azevedo, Coordenador de Desenvolvimento e desenvolvedor full-stack. APIs em Python, Go e .NET, microserviços e arquitetura orientada a eventos.',
+      'Sites, sistemas de gestão e automações sob medida para pequenas e médias empresas. Jhonatan Azevedo, desenvolvedor full-stack e Coordenador de Desenvolvimento.',
     ogImageAlt: 'Jhonatan Azevedo — Coordenador de Desenvolvimento',
     notFoundTitle: 'Página não encontrada',
     notFoundBody: 'Essa fase não existe. Volte para o início e tente de novo.',
@@ -24,21 +24,57 @@ const ptBR = {
     close: 'Fechar menu',
     homeLabel: 'Jhonatan Azevedo, início da página',
     items: {
-      experience: 'Experiência',
+      services: 'Serviços',
       projects: 'Projetos',
-      skills: 'Habilidades',
-      about: 'Sobre',
+      process: 'Como trabalho',
+      experience: 'Experiência',
       contact: 'Contato',
     },
   },
 
   hero: {
-    eyebrow: 'Desenvolvedor · desde 2021',
-    deck: 'De estagiário a coordenador de desenvolvimento em cinco anos, três deles em liderança técnica, e continuo entregando código em produção.',
-    stack: 'APIs em Python, Go e .NET · DDD, microserviços e arquitetura orientada a eventos',
+    eyebrow: 'Desenvolvedor full-stack · sites e sistemas sob medida',
+    heading: 'Sistemas e sites que organizam o seu negócio.',
+    deck: 'Coordeno um time de desenvolvimento e programo desde 2021. Atendo pequenas e médias empresas com sites, sistemas de gestão e automações, do banco de dados ao deploy.',
     portraitAlt: 'Jhonatan Azevedo',
-    ctaPrimary: 'Ver trajetória',
-    ctaSecondary: 'Falar comigo',
+    ctaPrimary: 'Contar meu projeto no WhatsApp',
+    ctaSecondary: 'Sou recrutador',
+  },
+
+  whatsapp: {
+    cta: 'Chamar no WhatsApp',
+    fab: 'Conversar no WhatsApp',
+    messages: {
+      general: 'Olá, Jhonatan! Vi seu site e quero conversar sobre um projeto.',
+      site: 'Olá, Jhonatan! Vi seu site e quero conversar sobre um site para minha empresa.',
+      system: 'Olá, Jhonatan! Vi seu site e quero conversar sobre um sistema de gestão.',
+      automation: 'Olá, Jhonatan! Vi seu site e quero automatizar uma rotina da minha empresa.',
+    },
+  },
+
+  problems: {
+    heading: 'Alguma dessas situações acontece na sua empresa?',
+  },
+
+  services: {
+    kicker: 'Serviços',
+    heading: 'O que eu construo para você',
+    featured: 'Especialidade',
+    cta: 'Quero esse',
+  },
+
+  process: {
+    kicker: 'Como trabalho',
+    heading: 'Da conversa ao sistema no ar',
+    bandTitle: 'Tem uma planilha que virou sistema na marra?',
+  },
+
+  faq: {
+    heading: 'Dúvidas comuns',
+  },
+
+  recruiter: {
+    divider: 'Para recrutadores e parceiros técnicos',
   },
 
   career: {
@@ -54,8 +90,11 @@ const ptBR = {
   },
 
   projects: {
-    heading: 'Projetos',
-    deck: 'O que eu construí, do banco de dados ao deploy.',
+    kicker: 'Projetos entregues',
+    heading: 'Sistemas rodando em operações reais',
+    deck: 'Do banco de dados ao deploy, para clientes de verdade.',
+    before: 'Antes',
+    delivered: 'O que entreguei',
     viewLive: 'Ver projeto',
     viewCode: 'Ver código',
     moreTitle: 'Ver mais no GitHub',
@@ -114,7 +153,11 @@ const ptBR = {
   },
 
   contact: {
-    heading: 'Como entrar em contato?',
+    projectKicker: 'Tenho um projeto',
+    projectHeading: 'Me conte o que mais atrasa sua operação.',
+    projectBody: 'Respondo pessoalmente. Se não for caso de sistema, eu digo.',
+    jobKicker: 'Vaga ou parceria',
+    jobHeading: 'Vamos conversar.',
   },
 
   theme: {
@@ -132,41 +175,13 @@ const ptBR = {
     newTab: '(abre em nova aba)',
   },
 
-  mode: {
-    group: 'Estilo visual',
-    bit: 'Visual 8-bit, estilo games antigos',
-    hd: 'Visual moderno em alta definição',
-  },
-
-  sound: {
-    on: 'Ligar efeitos sonoros',
-    off: 'Desligar efeitos sonoros',
-  },
-
-  /**
-   * Game-flavoured chrome. Shown only in 8-BIT mode; the 4K skin reuses the
-   * plain headings above. Uppercase is the genre's convention.
-   */
-  game: {
-    player: 'JOGADOR 1',
-    pressStart: 'APERTE START',
-    level: 'NV',
-    stage: 'FASE',
-    stages: {
-      experience: 'Mapa da carreira',
-      projects: 'Selecione o cartucho',
-      skills: 'Inventário',
-      about: 'Ficha do personagem',
-      contact: 'Continuar?',
+  labels: {
+    level: 'Nível',
+    kickers: {
+      experience: 'Trajetória',
+      skills: 'Ferramentas',
+      about: 'Formação',
     },
-    hiScore: 'RECORDE',
-    exp: 'EXP',
-    slot: 'SLOT',
-    insert: 'INSERIR',
-    yes: 'SIM',
-    clear: 'FASE CONCLUÍDA',
-    current: 'VOCÊ ESTÁ AQUI',
-    credits: 'CRÉDITOS',
   },
 
   footer: {

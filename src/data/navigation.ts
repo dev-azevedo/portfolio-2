@@ -12,9 +12,9 @@ export interface NavEntry {
  * is absent on purpose: the logo is the link back to the top.
  */
 export const navItems: NavEntry[] = [
-  { id: 'experience', href: '#experience' },
+  { id: 'services', href: '#services' },
   { id: 'projects', href: '#projects' },
-  { id: 'skills', href: '#skills' },
-  { id: 'about', href: '#about' },
+  { id: 'process', href: '#process' },
+  { id: 'experience', href: '#experience' },
   { id: 'contact', href: '#contact' },
 ]

@@ -1,0 +1,102 @@
+---
+import Icon from '@/components/Icon.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import { steps } from '@/data/sales'
+import { waLink } from '@/data/socials'
+import { useI18n } from '@/i18n'
+import type { Locale } from '@/types/content'
+
+interface Props {
+  locale: Locale
+}
+
+const { locale } = Astro.props
+const { t, l } = useI18n(locale)
+---
+
+<section id="process" class="section section-band" aria-labelledby="process-heading">
+  <div class="container">
+    <SectionHeading kicker={t.process.kicker} heading={t.process.heading} headingId="process-heading" />
+
+    <ol class="steps" data-reveal>
+      {
+        steps.map((step, index) => (
+          <li>
+            <span class="num" aria-hidden="true">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <h3>{l(step.title)}</h3>
+            <p>{l(step.body)}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="panel band" data-reveal>
+      <p class="band-title">{t.process.bandTitle}</p>
+      <a
+        href={waLink(t.whatsapp.messages.general)}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-primary"
+        data-cta="process"
+      >
+        <Icon name="simple-icons:whatsapp" />
+        {t.whatsapp.cta}
+        <span class="sr-only">{t.a11y.newTab}</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem;
+  }
+
+  .steps li {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    padding: 1.5rem 0.25rem 0;
+    border-top: 2px solid var(--accent);
+  }
+
+  .num {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--accent);
+  }
+
+  h3 {
+    font-family: var(--font-body);
+    font-size: 1.3125rem;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .steps p {
+    color: var(--fg-2);
+    font-size: var(--text-sm);
+  }
+
+  .band {
+    margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  }
+
+  .band-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    max-width: 30ch;
+  }
+</style>
