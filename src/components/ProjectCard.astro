@@ -10,9 +10,11 @@ import type { Locale, Project } from '@/types/content'
 interface Props {
   project: Project
   locale: Locale
+  /** Side the card slides in from on its entrance (see global.css). */
+  side?: 'left' | 'right'
 }
 
-const { project, locale } = Astro.props
+const { project, locale, side = 'left' } = Astro.props
 const { t, l, fill } = useI18n(locale)
 
 const stack = project.stack.flatMap((id) => skills.filter((skill) => skill.id === id))
@@ -32,7 +34,7 @@ const lightbox = JSON.stringify(
 )
 ---
 
-<article class:list={['cart panel', { 'no-shots': total === 0 }]} data-reveal data-gallery={lightbox}>
+<article class:list={['cart panel', { 'no-shots': total === 0 }]} data-card={side} data-gallery={lightbox}>
   {total > 0 && (
   <div class="screen">
     <button type="button" class="open" data-open aria-label={`${t.projects.openGallery}: ${project.title}`}>
@@ -321,7 +323,9 @@ const lightbox = JSON.stringify(
     box-shadow: var(--shadow-lg);
   }
 
-  :global([data-mode='4k']) .cart {
+  /* Only once the entrance is over (app.ts drops data-card): before that the
+     global card entrance owns the transition. */
+  :global([data-mode='4k']) .cart:not([data-card]) {
     transition: box-shadow 400ms var(--ease-out-quint);
   }
 </style>

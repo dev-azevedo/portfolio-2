@@ -39,6 +39,13 @@ const { t } = useI18n(locale)
     transition: transform var(--dur) var(--ease);
   }
 
+  /* Light theme: WhatsApp look, white glyph on green (--ok is the darker
+     light-theme green, so white keeps enough contrast). */
+  :global([data-theme='light']) .fab,
+  :global([data-theme='light']) .fab:hover {
+    color: #fff;
+  }
+
   .fab :global(.icon) {
     width: 1.75rem;
     height: 1.75rem;

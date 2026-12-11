@@ -131,6 +131,7 @@ const ptBR = {
 
   about: {
     heading: 'Sobre',
+    photoAlt: 'Jhonatan Azevedo de fone de ouvido, trabalhando no escritório',
     body: [
       'Comecei em 2021 como estagiário e hoje coordeno o time de desenvolvimento. No caminho passei por júnior, pleno, tech lead e gestor de tecnologia. São cinco anos de carreira, três deles em posições de liderança.',
       'Construo APIs e integrações para plataformas de cálculo tributário e aplicações financeiras: Python com FastAPI, Flask e Django, .NET com DDD e Entity Framework Core, Go com Gin e Node.js com Express. Ultimamente o foco é microserviços orientados a eventos, com RabbitMQ para mensageria e Docker para orquestrar os serviços.',

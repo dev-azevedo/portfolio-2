@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro'
+import SocialLinks from './SocialLinks.astro'
 import Toggles from './Toggles.astro'
 import { navItems } from '@/data/navigation'
 import type { Messages } from '@/i18n'
@@ -63,7 +64,10 @@ const { t, locale } = Astro.props
         ))
       }
     </ul>
-    <Toggles t={t} locale={locale} />
+    <div class="sheet-tools">
+      <Toggles t={t} locale={locale} />
+      <SocialLinks locale={locale} />
+    </div>
   </div>
 </dialog>
 
@@ -246,6 +250,41 @@ const { t, locale } = Astro.props
     display: flex;
     justify-content: space-between;
     align-items: center;
+  }
+
+  /* Settings and contact as one bordered block: language, theme and the
+     social icons, each row spread evenly across the width. */
+  .sheet-tools {
+    display: grid;
+    border: 1px solid var(--line-strong);
+    border-radius: calc(var(--radius) * 0.8);
+  }
+
+  .sheet-tools > :global(*) {
+    padding: 0.5rem;
+  }
+
+  .sheet-tools > :global(* + *) {
+    border-top: 1px solid var(--line);
+  }
+
+  /* PT, EN and the theme button in three equal thirds (the language nav
+     spans two of them), social icons spread evenly below. */
+  .sheet-tools :global(.toggles) {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    justify-items: center;
+  }
+
+  .sheet-tools :global(.lang) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-items: center;
+    width: 100%;
+  }
+
+  .sheet-tools :global(.socials) {
+    justify-content: space-evenly;
   }
 
   .sheet-links {

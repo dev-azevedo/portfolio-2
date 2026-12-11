@@ -14,10 +14,10 @@ const { t, l } = useI18n(locale)
 <section class="section section-band" aria-labelledby="problems-heading">
   <div class="container">
     <h2 id="problems-heading" data-reveal>{t.problems.heading}</h2>
-    <ul class="grid" data-reveal>
+    <ul class="grid">
       {
         problems.map((problem) => (
-          <li class="panel item">
+          <li class="panel item" data-card>
             <h3>{l(problem.title)}</h3>
             <p>{l(problem.body)}</p>
           </li>

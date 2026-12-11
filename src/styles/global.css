@@ -324,6 +324,66 @@
   opacity: 0.035;
 }
 
+/* -------------------------------------------------- theme reveal (VT) -- */
+
+/* The new theme grows as a circle from the toggle (see app.ts); the browser's
+   default cross-fade would fight it, so both snapshots stay fully opaque. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 1;
+}
+
+/* ------------------------------------------ language switch (VT, MPA) -- */
+
+/* Same-origin navigations (the / <-> /en switch) swap with no white flash.
+   Untagged ones keep the root rules above: an instant swap. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+/* Language switch (types set in app.ts and Base.astro): the header holds
+   still and only cross-fades its labels; the old page fades out on top of the
+   new one, whose titles and text then animate in (inline script, Base.astro). */
+html:active-view-transition-type(lang) .header {
+  view-transition-name: site-header;
+}
+
+html:active-view-transition-type(lang)::view-transition-old(root) {
+  z-index: 2;
+  animation: lang-fade-out 150ms ease-in both;
+}
+
+@keyframes lang-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* One masked line of a title during the entrance. */
+.lt-line {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.06em;
+  margin-block: -0.06em;
+}
+
+.lt-line > span {
+  display: block;
+}
+
+/* While the entrance plays, what is on screen is already revealed: no
+   scroll-reveal transition on top of it. */
+html.lang-nav [data-reveal] {
+  transition: none;
+}
+
 /* ------------------------------------------------------- scroll reveal -- */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -339,6 +399,103 @@
   .js [data-reveal].is-revealed {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* -------------------------------------------------------- card entrance -- */
+
+/* Cards rise, grow from 97% and fade in, cascading in reading order
+   (--card-delay set by app.ts). app.ts drops the attribute once they land, so
+   each card's own hover transitions take over with no delay. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-card] {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+    transition:
+      opacity 550ms var(--ease-out-quint),
+      transform 850ms var(--ease-out-quint);
+    transition-delay: var(--card-delay, 0ms);
+  }
+
+  /* Project cards slide in from the sides, alternating. */
+  .js [data-card='left'] {
+    transform: translateX(-72px) scale(0.98);
+  }
+
+  .js [data-card='right'] {
+    transform: translateX(72px) scale(0.98);
+  }
+
+  .js [data-card='left'],
+  .js [data-card='right'] {
+    transition:
+      opacity 650ms var(--ease-out-quint),
+      transform 1000ms var(--ease-out-quint);
+    transition-delay: var(--card-delay, 0ms);
+  }
+
+  .js [data-card].is-revealed {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Tech chips pop in one by one, in list order, once their group is
+     revealed (--chip-i is set in Skills.astro). */
+  .js .bag[data-reveal] [data-chip] {
+    opacity: 0;
+    transform: translateY(6px) scale(0.7);
+  }
+
+  .js .bag[data-reveal].is-revealed [data-chip] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 300ms var(--ease-out-quint),
+      transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition-delay: calc(var(--reveal-delay, 0ms) + 180ms + var(--chip-i, 0) * 55ms);
+  }
+
+  /* Own compositor layer while waiting and entering: only opacity and
+     transform change, so the card is never repainted mid-animation. */
+  .js [data-card] {
+    will-change: opacity, transform;
+  }
+
+  /* Phones: a shorter, flatter move. Scaling big text-heavy cards made the
+     entrance stutter on load. */
+  @media (max-width: 40rem) {
+    .js [data-card] {
+      transform: translateY(20px);
+      transition:
+        opacity 450ms var(--ease-out-quint),
+        transform 650ms var(--ease-out-quint);
+      transition-delay: var(--card-delay, 0ms);
+    }
+
+    .js [data-card='left'] {
+      transform: translateX(-32px);
+    }
+
+    .js [data-card='right'] {
+      transform: translateX(32px);
+    }
+
+    .js [data-card='left'],
+    .js [data-card='right'] {
+      transition:
+        opacity 450ms var(--ease-out-quint),
+        transform 700ms var(--ease-out-quint);
+      transition-delay: var(--card-delay, 0ms);
+    }
+
+    .js [data-card].is-revealed {
+      transform: none;
+    }
+  }
+
+  html.lang-nav [data-card],
+  html.lang-nav [data-chip] {
+    transition: none !important;
   }
 }
 

@@ -1,0 +1,82 @@
+---
+/**
+ * Opening splash: the logo appears centred, then flies into its place in the
+ * header. Hidden unless the inline script in Base.astro adds `intro-play` to
+ * <html> (motion allowed); driven by app.ts.
+ */
+---
+
+<div class="intro" data-intro-overlay aria-hidden="true">
+  <span class="intro-logo">
+    <span class="ch"><span>J</span></span><span class="ch"><span>A</span></span><span
+      class="ch dot"><i>.</i></span
+    >
+  </span>
+</div>
+
+<style>
+  .intro {
+    display: none;
+  }
+
+  :global(html.intro-play) {
+    overflow: hidden;
+  }
+
+  :global(html.intro-play) .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    background: var(--bg);
+    cursor: pointer;
+  }
+
+  /* Same type as .hd-logo in Header.astro, so the scaled-down splash lands on
+     it pixel for pixel. */
+  .intro-logo {
+    display: inline-flex;
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 22vw, 11rem);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    color: var(--fg);
+    transform-origin: left center;
+    will-change: transform;
+  }
+
+  .ch {
+    display: inline-block;
+    overflow: hidden;
+    padding-block: 0.08em;
+  }
+
+  /* Start hidden; app.ts animates them in once the font is ready. */
+  .ch > * {
+    display: inline-block;
+    transform: translateY(110%);
+  }
+
+  .dot {
+    overflow: visible;
+  }
+
+  .dot i {
+    color: var(--accent);
+    font-style: normal;
+    transform-origin: 50% 80%;
+    transform: scale(0);
+  }
+
+  /* Hold the header logo and the first reveals until the splash hands over. */
+  :global(html.intro-play .hd-logo) {
+    opacity: 0;
+  }
+
+  :global(html.js.intro-play [data-reveal].is-revealed) {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+</style>

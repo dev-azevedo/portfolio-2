@@ -21,7 +21,7 @@ const { t, l } = useI18n(locale)
     <div class="grid">
       {
         services.map((service) => (
-          <article class:list={['panel card', { featured: service.featured }]} data-reveal>
+          <article class:list={['panel card', { featured: service.featured }]} data-card>
             <div class="top">
               <span class="badge-icon">
                 <Icon name={service.icon} />

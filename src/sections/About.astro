@@ -1,4 +1,7 @@
 ---
+import { Image } from 'astro:assets'
+
+import portraitDesk from '@/assets/images/portrait-desk.jpg'
 import SectionHeading from '@/components/SectionHeading.astro'
 import { experience } from '@/data/experience'
 import { useI18n } from '@/i18n'
@@ -40,7 +43,17 @@ const track = experience
         {t.about.body.map((paragraph) => <p>{paragraph}</p>)}
       </div>
 
-      <div class="stats panel" data-reveal style="--reveal-delay: 80ms">
+      <figure class="photo-wrap" data-reveal style="--reveal-delay: 80ms">
+        <Image
+          src={portraitDesk}
+          alt={t.about.photoAlt}
+          widths={[480, 720, 960]}
+          sizes="(min-width: 64rem) 30rem, 90vw"
+          class="photo"
+        />
+      </figure>
+
+      <div class="stats panel" data-card>
         <dl>
           {
             facts.map((fact) => (
@@ -56,12 +69,12 @@ const track = experience
       </div>
     </div>
 
-    <div class="track" data-reveal>
-      <p class="kicker">{t.career.label}</p>
-      <ol class="steps" aria-label={t.career.a11yLabel}>
+    <div class="track">
+      <p class="kicker" data-reveal>{t.career.label}</p>
+      <ol class="steps" aria-label={t.career.a11yLabel} style={`--steps: ${track.length}`}>
         {
           track.map((role, index) => (
-            <li class:list={['step', { now: index === track.length - 1 }]}>
+            <li class:list={['step', { now: index === track.length - 1 }]} data-card>
               <span class="step-lv">
                 {t.labels.level} {index + 1}
               </span>
@@ -104,8 +117,49 @@ const track = experience
     color: var(--fg);
   }
 
+  .photo-wrap {
+    justify-self: center;
+    width: min(100%, 28rem);
+  }
+
+  @media (min-width: 64rem) {
+    .photo-wrap {
+      justify-self: end;
+    }
+  }
+
+  .photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    /* Square crop of the 4:5 original: drops the empty ceiling, keeps the
+       head and headphones whole. */
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: 50% 80%;
+    border-radius: calc(var(--radius) * 1.6);
+    box-shadow: var(--shadow-lg);
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+  }
+
   .stats {
+    grid-column: 1 / -1;
     padding: clamp(1.25rem, 1rem + 1vw, 2rem);
+  }
+
+  /* Full-width panel: facts flow into columns instead of one tall list. */
+  @media (min-width: 40rem) {
+    dl {
+      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+      column-gap: clamp(1.5rem, 1rem + 2vw, 3rem);
+    }
+
+    .stats .row {
+      align-content: start;
+      padding-block: 0.875rem;
+      border-top: 1px solid var(--line);
+    }
   }
 
   dl {
@@ -155,10 +209,26 @@ const track = experience
     gap: 1.25rem;
   }
 
+  /* Two columns on phones (an odd last step takes the full row), one row of
+     all steps on wide screens: no ragged gaps either way. */
   .steps {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
+  }
+
+  .step:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 64rem) {
+    .steps {
+      grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+    }
+
+    .step:last-child:nth-child(odd) {
+      grid-column: auto;
+    }
   }
 
   .step {

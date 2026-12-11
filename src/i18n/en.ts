@@ -128,6 +128,7 @@ const en: typeof ptBR = {
 
   about: {
     heading: 'About',
+    photoAlt: 'Jhonatan Azevedo wearing headphones, at work in the office',
     body: [
       'I started as an intern in 2021 and now coordinate the development team. Along the way I went through junior, mid-level, tech lead and technology manager. That is five years of career, three of them in leadership roles.',
       'I build APIs and integrations for tax calculation platforms and financial applications: Python with FastAPI, Flask and Django, .NET with DDD and Entity Framework Core, Go with Gin and Node.js with Express. Lately the focus is event-driven microservices, with RabbitMQ for messaging and Docker to orchestrate the services.',

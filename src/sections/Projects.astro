@@ -26,12 +26,12 @@ const { t } = useI18n(locale)
 
     <div class="grid">
       {
-        projects.map((project) => (
-          <ProjectCard project={project} locale={locale} />
+        projects.map((project, index) => (
+          <ProjectCard project={project} locale={locale} side={index % 2 ? 'right' : 'left'} />
         ))
       }
 
-      <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" class="more panel" data-reveal>
+      <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" class="more panel" data-card={projects.length % 2 ? 'right' : 'left'}>
         <Icon name="simple-icons:github" class="more-icon" />
         <span class="more-text">
           <span class="more-title">{t.projects.moreTitle}</span>
@@ -95,6 +95,21 @@ const { t } = useI18n(locale)
         spoken.textContent = fill(count.dataset.template!, index + 1, frames.length)
       }
     }
+
+    // Hidden frames are display:none, so lazy loading never fetches them
+    // until clicked, and the next screen flashed blank. Once the card nears
+    // the viewport, fetch the whole gallery.
+    const preload = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return
+        preload.disconnect()
+        card.querySelectorAll<HTMLImageElement>('[data-frame] img').forEach((shot) => {
+          shot.loading = 'eager'
+        })
+      },
+      { rootMargin: '400px 0px' },
+    )
+    preload.observe(card)
 
     card.querySelector('[data-prev]')?.addEventListener('click', () => show(index - 1))
     card.querySelector('[data-next]')?.addEventListener('click', () => show(index + 1))
@@ -166,6 +181,10 @@ const { t } = useI18n(locale)
     color: var(--fg);
     text-decoration: none;
     background: transparent;
+  }
+
+  /* Only once the entrance is over (app.ts drops data-card). */
+  .more:not([data-card]) {
     transition:
       background-color var(--dur) var(--ease),
       transform var(--dur) var(--ease);

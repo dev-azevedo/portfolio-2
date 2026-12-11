@@ -18,10 +18,10 @@ const { t, l } = useI18n(locale)
   <div class="container">
     <SectionHeading kicker={t.process.kicker} heading={t.process.heading} headingId="process-heading" />
 
-    <ol class="steps" data-reveal>
+    <ol class="steps">
       {
         steps.map((step, index) => (
-          <li>
+          <li data-card>
             <span class="num" aria-hidden="true">
               {String(index + 1).padStart(2, '0')}
             </span>
