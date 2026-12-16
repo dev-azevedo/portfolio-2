@@ -110,6 +110,9 @@ const ptBR = {
 
   skills: {
     heading: 'Habilidades',
+    tabs: 'Grupos de habilidades',
+    pause: 'Pausar o giro das habilidades',
+    play: 'Continuar o giro das habilidades',
     deck: 'O que eu uso no dia a dia, agrupado por camada.',
     also: 'Também: DDD, Clean Architecture, SOLID e CQRS, metodologias ágeis (Scrum e Kanban), modelagem de dados e integração de sistemas.',
     groups: {
@@ -123,7 +126,7 @@ const ptBR = {
       languages:
         'Python e Go no que é novo, C# no que sustenta o legado, JavaScript e TypeScript no front.',
       backend: 'APIs em FastAPI, Flask e Django, .NET com DDD, Go com Gin e Node.js com Express.',
-      frontend: 'Interfaces em Vue e React, web e mobile, com Tailwind e Bootstrap.',
+      frontend: 'HTML e CSS na base; interfaces em Vue e React, web e mobile, com Tailwind e Bootstrap.',
       data: 'Modelagem e consultas em PostgreSQL, SQL Server e MySQL; MongoDB quando o dado não é relacional.',
       infra: 'Serviços em Docker, mensageria com RabbitMQ e versionamento em Git.',
     },
@@ -145,9 +148,9 @@ const ptBR = {
       leadershipLabel: 'Liderança',
       leadershipValue: '3 anos: Tech Lead, Gestor de Tecnologia e Coordenação',
       degreeLabel: 'Graduação',
-      degreeValue: 'Análise e Desenvolvimento de Sistemas, UNINTER, 2021',
+      degreeValue: 'Análise e Desenvolvimento de Sistemas, UNINTER Curitiba, 2021',
       postgradLabel: 'Pós-graduação',
-      postgradValue: 'Ciência de Dados e Inteligência Artificial, UNINTER, em andamento',
+      postgradValue: 'Ciência de Dados e Inteligência Artificial, UNINTER Curitiba, 2026',
       ageLabel: 'Idade',
       ageValue: '27 anos',
     },
@@ -169,6 +172,23 @@ const ptBR = {
 
   lang: {
     group: 'Idioma do site',
+  },
+
+  intro: {
+    skip: 'Clique para pular',
+    replay: 'Rever a abertura',
+    till: 'Caixa aberto',
+    products: ['Café', 'Croissant', 'Suco'],
+    prices: ['R$ 6', 'R$ 9,50', 'R$ 8'],
+    pay: 'Pagar',
+    sales: 'Vendas',
+    ranges: ['Dia', 'Semana', 'Mês'],
+    shop: 'Padaria Bom Dia',
+    shopDeck: 'Encomende em 1 minuto',
+    order: 'Pedir pelo WhatsApp',
+    online: 'online',
+    msgMe: 'Oi! Quero 2 bolos pra sábado 🎂',
+    msgThem: 'Anotado! Retira às 9h ✅',
   },
 
   a11y: {

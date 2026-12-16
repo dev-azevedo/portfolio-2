@@ -224,7 +224,8 @@ const jsonLd = noindex ? null : profileJsonLd(locale, site, new URL(avatar.src, 
                 'main .kicker, main p, main li, main dt, main dd, main .btn, main figcaption',
               ),
               function (el) {
-                return onScreen(el) && !el.closest('h1, h2')
+                // The skills wheel places its own items.
+                return onScreen(el) && !el.closest('h1, h2, [data-stage]')
               },
             )
             body
@@ -258,14 +259,14 @@ const jsonLd = noindex ? null : profileJsonLd(locale, site, new URL(avatar.src, 
             root.classList.add('intro-play')
             setTimeout(function () {
               root.classList.remove('intro-play')
-            }, 6000)
+            }, 20000)
           }
         } catch (e) {}
       })()
     </script>
   </head>
   <body>
-    {!noindex && <Intro />}
+    {!noindex && <Intro t={t} />}
     <a class="skip-link btn btn-primary" href="#main">{t.a11y.skip}</a>
     <slot />
     <div class="grain only-4k" aria-hidden="true"></div>

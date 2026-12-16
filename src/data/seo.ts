@@ -59,6 +59,7 @@ export function profileJsonLd(locale: Locale, site: URL, imageUrl: string) {
         alumniOf: {
           '@type': 'CollegeOrUniversity',
           name: 'UNINTER',
+          alternateName: 'UNINTER Curitiba',
         },
         knowsAbout: [
           ...skills.map((skill) => skill.name),

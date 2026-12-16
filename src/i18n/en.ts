@@ -106,6 +106,9 @@ const en: typeof ptBR = {
 
   skills: {
     heading: 'Skills',
+    tabs: 'Skill groups',
+    pause: 'Pause the skills wheel',
+    play: 'Resume the skills wheel',
     deck: 'What I use day to day, grouped by layer.',
     also: 'Also: DDD, Clean Architecture, SOLID and CQRS, agile methods (Scrum and Kanban), data modelling and systems integration.',
     groups: {
@@ -120,7 +123,7 @@ const en: typeof ptBR = {
         'Python and Go for new work, C# for what carries the legacy, JavaScript and TypeScript on the front.',
       backend:
         'APIs in FastAPI, Flask and Django, .NET with DDD, Go with Gin and Node.js with Express.',
-      frontend: 'Interfaces in Vue and React, web and mobile, with Tailwind and Bootstrap.',
+      frontend: 'HTML and CSS at the base; interfaces in Vue and React, web and mobile, with Tailwind and Bootstrap.',
       data: "Modelling and queries in PostgreSQL, SQL Server and MySQL; MongoDB when the data isn't relational.",
       infra: 'Services in Docker, messaging with RabbitMQ and version control in Git.',
     },
@@ -142,9 +145,9 @@ const en: typeof ptBR = {
       leadershipLabel: 'Leadership',
       leadershipValue: '3 years: Tech Lead, Technology Manager and Coordination',
       degreeLabel: 'Degree',
-      degreeValue: 'Systems Analysis and Development, UNINTER, 2021',
+      degreeValue: 'Systems Analysis and Development, UNINTER Curitiba, 2021',
       postgradLabel: 'Postgraduate',
-      postgradValue: 'Data Science and Artificial Intelligence, UNINTER, in progress',
+      postgradValue: 'Data Science and Artificial Intelligence, UNINTER Curitiba, 2026',
       ageLabel: 'Age',
       ageValue: '27',
     },
@@ -166,6 +169,23 @@ const en: typeof ptBR = {
 
   lang: {
     group: 'Site language',
+  },
+
+  intro: {
+    skip: 'Click to skip',
+    replay: 'Replay intro',
+    till: 'Till open',
+    products: ['Coffee', 'Croissant', 'Juice'],
+    prices: ['R$ 6', 'R$ 9,50', 'R$ 8'],
+    pay: 'Pay',
+    sales: 'Sales',
+    ranges: ['Day', 'Week', 'Month'],
+    shop: 'Good Morning Bakery',
+    shopDeck: 'Order in 1 minute',
+    order: 'Order on WhatsApp',
+    online: 'online',
+    msgMe: 'Hi! I need 2 cakes for Saturday 🎂',
+    msgThem: 'Got it! Pick up at 9am ✅',
   },
 
   a11y: {

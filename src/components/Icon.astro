@@ -27,6 +27,8 @@ const { attributes, body } = iconToSVG(data, { height: '1em' })
 const svg = iconToHTML(replaceIDs(body), {
   ...attributes,
   class: ['icon', className].filter(Boolean).join(' '),
+  // Lets global.css animate each glyph by what it shows (see "icon motion").
+  'data-icon': name,
   ...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' }),
   focusable: 'false',
 })

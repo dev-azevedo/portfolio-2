@@ -1,3 +1,5 @@
+import { REPLAY_KEY, runIntro } from './intro'
+
 type Theme = 'light' | 'dark'
 
 const root = document.documentElement
@@ -76,73 +78,22 @@ syncThemeButtons()
 
 /* --------------------------------------------------------------- intro -- */
 
-const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
-
-async function runIntro(overlay: HTMLElement): Promise<void> {
-  const logo = overlay.querySelector<HTMLElement>('.intro-logo')
-  const target = document.querySelector<HTMLElement>('.hd-logo')
-  let done = false
-
-  const finish = () => {
-    if (done) return
-    done = true
-    overlay.getAnimations({ subtree: true }).forEach((a) => a.cancel())
-    root.classList.remove('intro-play')
-    overlay.remove()
-  }
-
-  // Any click or key skips straight to the page.
-  overlay.addEventListener('click', finish)
-  addEventListener('keydown', finish, { once: true })
-  if (!logo || !target) return finish()
-
-  try {
-    // Measure only once the display font is in, or the landing spot drifts.
-    await Promise.race([document.fonts.ready, wait(1000)])
-
-    // 1. Letters rise out of their masks one by one; the dot pops last.
-    const chars = [...overlay.querySelectorAll<HTMLElement>('.ch > *')]
-    const entrances = chars.map((el, i) =>
-      el.animate(
-        i === chars.length - 1
-          ? [
-              { transform: 'scale(0)' },
-              { transform: 'scale(1.4)', offset: 0.6 },
-              { transform: 'scale(1)' },
-            ]
-          : [{ transform: 'translateY(110%)' }, { transform: 'none' }],
-        { duration: 700, delay: 120 * i, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' },
-      ),
-    )
-    await Promise.all(entrances.map((a) => a.finished))
-    await wait(250)
-    if (done) return
-
-    // 2. FLIP: fly and shrink onto the header logo while the backdrop clears.
-    const from = logo.getBoundingClientRect()
-    const to = target.getBoundingClientRect()
-    const scale =
-      parseFloat(getComputedStyle(target).fontSize) / parseFloat(getComputedStyle(logo).fontSize)
-    const dx = to.left - from.left
-    const dy = to.top + to.height / 2 - (from.top + from.height / 2)
-
-    const move = logo.animate(
-      [{ transform: 'none' }, { transform: `translate(${dx}px, ${dy}px) scale(${scale})` }],
-      { duration: 900, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' },
-    )
-    overlay.animate(
-      [{ backgroundColor: getComputedStyle(overlay).backgroundColor }, { backgroundColor: 'transparent' }],
-      { duration: 600, delay: 300, easing: 'linear', fill: 'forwards' },
-    )
-    await move.finished
-  } catch {
-    // Animations cancelled by a skip reject their promises: nothing to do.
-  }
-  finish()
-}
-
 const introOverlay = document.querySelector<HTMLElement>('[data-intro-overlay]')
 if (introOverlay && root.classList.contains('intro-play')) void runIntro(introOverlay)
+
+// "Replay intro" (header and menu): reload at the top; intro.ts reads the
+// flag and plays the full version even for returning visitors.
+document.querySelectorAll<HTMLButtonElement>('[data-intro-replay]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    try {
+      sessionStorage.setItem(REPLAY_KEY, '1')
+    } catch {
+      // Blocked storage: the reload plays the short version.
+    }
+    scrollTo({ top: 0, behavior: 'instant' })
+    location.reload()
+  })
+})
 
 /* -------------------------------------------------------------- locale -- */
 

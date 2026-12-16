@@ -20,7 +20,6 @@ const currentRole = l(career.roles[0]!.title)
 ---
 
 <section id="top" class="hero" aria-labelledby="hero-heading">
-  <div class="sky" aria-hidden="true"></div>
 
   <div class="container grid">
     <div class="copy">
@@ -113,17 +112,6 @@ const currentRole = l(career.roles[0]!.title)
     margin-top: 0.5rem;
   }
 
-  .sky {
-    position: absolute;
-    inset: -20% -10% auto;
-    height: 120%;
-    z-index: -1;
-    background:
-      radial-gradient(40% 50% at 78% 30%, color-mix(in oklch, var(--accent) 38%, transparent), transparent 70%),
-      radial-gradient(30% 40% at 92% 70%, color-mix(in oklch, var(--accent-2) 22%, transparent), transparent 70%),
-      radial-gradient(35% 35% at 10% 10%, color-mix(in oklch, var(--accent) 12%, transparent), transparent 70%);
-    filter: blur(20px);
-  }
 
   .portrait {
     position: relative;

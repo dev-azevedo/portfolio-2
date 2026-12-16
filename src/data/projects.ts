@@ -120,7 +120,7 @@ export const projects: Project[] = [
     title: 'EstoqueMeu',
     year: 2026,
     status: 'live',
-    liveUrl: 'https://estoque-meu-production.up.railway.app',
+    liveUrl: 'https://estoquemeu.up.railway.app',
     stack: ['react', 'typescript', 'nestjs'],
     role: { 'pt-BR': 'Full-stack', en: 'Full-stack' },
     client: { 'pt-BR': 'Distribuidoras', en: 'Distributors' },

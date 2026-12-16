@@ -1,17 +1,158 @@
 ---
 /**
- * Opening splash: the logo appears centred, then flies into its place in the
- * header. Hidden unless the inline script in Base.astro adds `intro-play` to
- * <html> (motion allowed); driven by app.ts.
+ * Opening splash. First visit: three small systems (a till, a sales
+ * dashboard, a shop site on a phone) are used by a cursor, then melt into
+ * drops that merge and land as the dot of the logo, which flies into the
+ * header. Later visits play only the logo part.
+ *
+ * Hidden unless the inline script in Base.astro adds `intro-play` to <html>
+ * (motion allowed); driven by src/scripts/intro.ts.
  */
+import type { Messages } from '@/i18n'
+
+interface Props {
+  t: Messages
+}
+
+const { t } = Astro.props
+const i = t.intro
 ---
 
 <div class="intro" data-intro-overlay aria-hidden="true">
+  <svg width="0" height="0" class="defs">
+    <filter id="intro-goo">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="14" result="b"></feGaussianBlur>
+      <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11"></feColorMatrix>
+    </filter>
+  </svg>
+
+  <div class="scene" data-i="scene">
+    <!-- 1. Till -->
+    <div class="slot" data-i="s1" style="--x: -410px; --y: 70px">
+      <div class="pop">
+        <div class="float" style="--r: -3deg; --fd: -1s">
+          <div class="card pdv">
+            <span class="tag"><b></b>{i.till}</span>
+            <div class="prods">
+              <div class="prod">
+                <span class="ball press-able" data-i="p1" style="--h: 60">☕</span>
+                <p>{i.products[0]}</p>
+                <span class="muted">{i.prices[0]}</span>
+              </div>
+              <div class="prod">
+                <span class="ball" style="--h: 80">🥐</span>
+                <p>{i.products[1]}</p>
+                <span class="muted">{i.prices[1]}</span>
+              </div>
+              <div class="prod">
+                <span class="ball press-able" data-i="p2" style="--h: 40">🧃</span>
+                <p>{i.products[2]}</p>
+                <span class="muted">{i.prices[2]}</span>
+              </div>
+            </div>
+            <div class="checkout">
+              <span class="bag" data-i="bag">🛍️<span class="badge" data-i="badge">0</span></span>
+              <span class="total" data-i="total">R$ 0,00</span>
+              <span class="pay press-able" data-i="pay">
+                <span data-i="payTxt">{i.pay}</span>
+                <svg viewBox="0 0 24 24">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Dashboard -->
+    <div class="slot" data-i="s2" style="--x: 10px; --y: -150px">
+      <div class="pop">
+        <div class="float" style="--r: 2deg; --fd: -3s">
+          <div class="card dash">
+            <div class="dash-top">
+              <span class="tag"><b></b>{i.sales}</span>
+              <div class="seg">
+                <i class="seg-ind" data-i="segInd"></i>
+                <span class="sel" data-i="tD">{i.ranges[0]}</span>
+                <span>{i.ranges[1]}</span>
+                <span class="press-able" data-i="tM">{i.ranges[2]}</span>
+              </div>
+            </div>
+            <div class="kpi">
+              <span class="big" data-i="big">R$ 1.302</span>
+              <span class="delta" data-i="delta">+4%</span>
+              <svg class="donut" width="64" height="64" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="24" stroke="oklch(1 0 0 / 0.08)"></circle>
+                <circle data-i="ring" cx="32" cy="32" r="24" stroke="oklch(0.85 0.13 80)" pathLength="100" stroke-dasharray="38 100" transform="rotate(-90 32 32)"></circle>
+              </svg>
+            </div>
+            <svg class="chart" viewBox="0 0 370 120" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="intro-lg" x1="0" x2="1">
+                  <stop offset="0" stop-color="oklch(0.7 0.15 260)"></stop>
+                  <stop offset="1" stop-color="oklch(0.78 0.16 320)"></stop>
+                </linearGradient>
+                <linearGradient id="intro-ag" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stop-color="oklch(0.74 0.16 300 / 0.45)"></stop>
+                  <stop offset="1" stop-color="oklch(0.74 0.16 300 / 0)"></stop>
+                </linearGradient>
+              </defs>
+              <path data-i="area" fill="url(#intro-ag)"></path>
+              <path data-i="line" class="line" pathLength="1"></path>
+              <circle data-i="cdot" class="cdot" r="6"></circle>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Phone -->
+    <div class="slot" data-i="s3" style="--x: 420px; --y: 40px">
+      <div class="pop">
+        <div class="float" style="--r: 4deg; --fd: -2s">
+          <div class="card phone">
+            <div class="screen">
+              <span class="notch"></span>
+              <div class="screens" data-i="screens">
+                <div class="scr lp">
+                  <span class="ball" style="--h: 70">🥐</span>
+                  <p class="shop">{i.shop}</p>
+                  <p class="shop-deck">{i.shopDeck}</p>
+                  <span class="wa press-able" data-i="wa">{i.order}</span>
+                </div>
+                <div class="scr">
+                  <div class="chat-hd">
+                    <span class="av">🥐</span>
+                    <div><strong>{i.shop}</strong><small>● {i.online}</small></div>
+                  </div>
+                  <div class="msgs" data-i="msgs" data-me={i.msgMe} data-them={i.msgThem}></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="goo" data-i="goo"></div>
+  <div class="solo" data-i="solo"></div>
+
   <span class="intro-logo">
     <span class="ch"><span>J</span></span><span class="ch"><span>A</span></span><span
       class="ch dot"><i>.</i></span
     >
   </span>
+
+  <div class="trails" data-i="trails"></div>
+  <div class="cursor" data-i="cursor">
+    <svg viewBox="0 0 28 28">
+      <path d="M5 3.5c0-.9 1-1.4 1.7-.9l16 11.2c.8.6.4 1.8-.6 1.9l-6.6.6-3.6 6.2c-.5.8-1.7.7-2-.2z" fill="#fff" stroke="oklch(0.3 0.08 300)" stroke-width="1.5" stroke-linejoin="round"></path>
+    </svg>
+  </div>
+
+  <p class="skip-hint">{i.skip}</p>
 </div>
 
 <style>
@@ -27,16 +168,533 @@
     position: fixed;
     inset: 0;
     z-index: 100;
-    display: grid;
-    place-items: center;
+    display: block;
+    overflow: hidden;
     background: var(--bg);
     cursor: pointer;
+    /* Cards are always dark glass, whatever the page theme. */
+    --c-fg: oklch(0.965 0.008 300);
+    --c-fg-2: oklch(0.84 0.015 300);
+    --c-muted: oklch(0.68 0.02 300);
+    --c-line: oklch(0.96 0.01 300 / 0.1);
+    --c-accent: oklch(0.74 0.16 300);
+    --c-accent-fg: oklch(0.16 0.03 300);
+    --c-ok: oklch(0.8 0.15 155);
   }
 
-  /* Same type as .hd-logo in Header.astro, so the scaled-down splash lands on
-     it pixel for pixel. */
-  .intro-logo {
+  .defs {
+    position: absolute;
+  }
+
+  /* Camera: the scene's origin is the screen centre (intro.ts moves it). */
+  .scene {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    transform-origin: 0 0;
+  }
+  .slot {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    translate: -50% -50%;
+    transition: opacity 700ms ease, filter 700ms ease;
+  }
+  .slot:global(.dim) {
+    opacity: 0.35;
+    filter: blur(3px) saturate(0.7);
+  }
+  .pop {
+    opacity: 0;
+  }
+  .float {
+    animation: floaty 6s ease-in-out infinite;
+    animation-delay: var(--fd, 0s);
+  }
+  @keyframes floaty {
+    0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+    50% { transform: translateY(-10px) rotate(calc(var(--r, 0deg) * -0.6)); }
+  }
+
+  .card {
+    position: relative;
+    border-radius: 30px;
+    padding: 1.25rem;
+    color: var(--c-fg);
+    font-family: var(--font-body);
+    line-height: 1.3;
+    background: linear-gradient(155deg, oklch(0.27 0.03 300 / 0.92), oklch(0.19 0.02 300 / 0.94));
+    border: 1px solid oklch(1 0 0 / 0.09);
+    box-shadow:
+      0 40px 90px -30px oklch(0 0 0 / 0.7),
+      0 1px 0 0 oklch(1 0 0 / 0.1) inset;
+  }
+  .card p {
+    margin: 0;
+  }
+  .tag {
     display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background: oklch(1 0 0 / 0.06);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--c-fg-2);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .tag b {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--c-ok);
+    box-shadow: 0 0 10px var(--c-ok);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    50% { transform: scale(0.6); opacity: 0.6; }
+  }
+  .muted {
+    color: var(--c-muted);
+    font-size: 0.78rem;
+  }
+  .press-able {
+    transition: transform 450ms var(--intro-spring, cubic-bezier(0.34, 1.56, 0.64, 1));
+  }
+  .press-able:global(.press) {
+    transform: scale(0.86);
+    transition-duration: 110ms;
+    transition-timing-function: ease-out;
+  }
+
+  /* Till */
+  .pdv {
+    width: 380px;
+  }
+  .prods {
+    display: flex;
+    justify-content: space-between;
+    margin: 1.1rem 0 1.2rem;
+  }
+  .prod {
+    display: grid;
+    justify-items: center;
+    gap: 0.3rem;
+    width: 96px;
+  }
+  .prod p {
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .ball {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 30px;
+    background: radial-gradient(circle at 30% 25%, oklch(0.42 0.08 var(--h)), oklch(0.25 0.05 var(--h)));
+    box-shadow:
+      0 10px 24px -8px oklch(0.2 0.1 var(--h) / 0.9),
+      0 1px 0 oklch(1 0 0 / 0.15) inset;
+  }
+  .checkout {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.55rem;
+    border-radius: 999px;
+    background: oklch(0 0 0 / 0.25);
+  }
+  .bag {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: oklch(1 0 0 / 0.07);
+    font-size: 20px;
+  }
+  .badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--c-accent);
+    color: var(--c-accent-fg);
+    font-size: 0.7rem;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    transform: scale(0);
+  }
+  .total {
+    flex: 1;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.45rem;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .pay {
+    position: relative;
+    height: 44px;
+    width: 110px;
+    border-radius: 999px;
+    background: var(--c-accent);
+    color: var(--c-accent-fg);
+    font-weight: 700;
+    font-size: 0.9rem;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    box-shadow: 0 8px 24px -8px var(--c-accent);
+  }
+  .pay svg {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+  }
+  .pay path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  /* Dashboard */
+  .dash {
+    width: 410px;
+  }
+  .dash-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .seg {
+    position: relative;
+    display: flex;
+    padding: 4px;
+    border-radius: 999px;
+    background: oklch(0 0 0 / 0.28);
+  }
+  .seg span {
+    position: relative;
+    z-index: 1;
+    padding: 0.35rem 0.8rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--c-muted);
+    transition: color 300ms;
+  }
+  .seg span:global(.sel) {
+    color: var(--c-accent-fg);
+  }
+  .seg-ind {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: 40px;
+    border-radius: 999px;
+    background: var(--c-accent);
+    box-shadow: 0 6px 18px -6px var(--c-accent);
+  }
+  .kpi {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1rem 0 0.4rem;
+  }
+  .big {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 2.1rem;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  .delta {
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: color-mix(in oklch, var(--c-ok) 20%, transparent);
+    color: var(--c-ok);
+  }
+  .donut {
+    margin-left: auto;
+  }
+  .donut circle {
+    fill: none;
+    stroke-width: 8;
+    stroke-linecap: round;
+  }
+  .chart {
+    display: block;
+    width: 100%;
+    height: 120px;
+    overflow: visible;
+  }
+  .chart .line {
+    fill: none;
+    stroke: url(#intro-lg);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .chart .cdot {
+    fill: var(--c-fg);
+    stroke: var(--c-accent);
+    stroke-width: 3;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* Phone */
+  .phone {
+    width: 236px;
+    height: 460px;
+    padding: 10px;
+    border-radius: 44px;
+  }
+  .screen {
+    position: relative;
+    height: 100%;
+    border-radius: 34px;
+    overflow: hidden;
+    background: oklch(0.14 0.015 300);
+  }
+  .notch {
+    position: absolute;
+    z-index: 3;
+    top: 9px;
+    left: 50%;
+    translate: -50% 0;
+    width: 76px;
+    height: 22px;
+    border-radius: 999px;
+    background: #000;
+  }
+  .screens {
+    display: flex;
+    width: 200%;
+    height: 100%;
+  }
+  .scr {
+    width: 50%;
+    height: 100%;
+    padding: 46px 16px 16px;
+    display: flex;
+    flex-direction: column;
+  }
+  .lp {
+    align-items: center;
+    text-align: center;
+    justify-content: center;
+    gap: 0.6rem;
+  }
+  .lp .ball {
+    width: 96px;
+    height: 96px;
+    font-size: 44px;
+    animation: bob 3s ease-in-out infinite;
+  }
+  @keyframes bob {
+    50% { transform: translateY(-6px) rotate(-6deg); }
+  }
+  .shop {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-top: 0.4rem;
+  }
+  .shop-deck {
+    font-size: 0.75rem;
+    color: var(--c-fg-2);
+  }
+  .wa {
+    margin-top: 0.8rem;
+    padding: 0.7rem 1.1rem;
+    border-radius: 999px;
+    background: var(--c-ok);
+    color: oklch(0.2 0.04 155);
+    font-weight: 700;
+    font-size: 0.78rem;
+    box-shadow: 0 10px 26px -10px var(--c-ok);
+  }
+  .chat-hd {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--c-line);
+  }
+  .chat-hd strong {
+    display: block;
+    font-size: 0.78rem;
+  }
+  .chat-hd small {
+    font-size: 0.65rem;
+    color: var(--c-ok);
+  }
+  .av {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    background: radial-gradient(circle at 30% 25%, oklch(0.5 0.1 70), oklch(0.3 0.06 60));
+  }
+  .msgs {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.45rem;
+  }
+  .msgs :global(.msg) {
+    max-width: 85%;
+    padding: 0.55rem 0.8rem;
+    font-size: 0.76rem;
+    line-height: 1.35;
+    border-radius: 18px 18px 6px 18px;
+    align-self: flex-end;
+    background: color-mix(in oklch, var(--c-ok) 32%, oklch(0.2 0.02 300));
+    transform-origin: 100% 100%;
+  }
+  .msgs :global(.msg.them) {
+    align-self: flex-start;
+    border-radius: 18px 18px 18px 6px;
+    background: oklch(0.25 0.02 300);
+    transform-origin: 0 100%;
+  }
+  .msgs :global(.typing) {
+    display: inline-flex;
+    gap: 4px;
+    padding: 0.2rem 0;
+  }
+  .msgs :global(.typing i) {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--c-muted);
+    animation: tdot 900ms ease-in-out infinite;
+  }
+  .msgs :global(.typing i:nth-child(2)) {
+    animation-delay: 150ms;
+  }
+  .msgs :global(.typing i:nth-child(3)) {
+    animation-delay: 300ms;
+  }
+  @keyframes tdot {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+    30% { transform: translateY(-5px); opacity: 1; }
+  }
+
+  /* Effects created by intro.ts */
+  .intro :global(.intro-fx) {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 6;
+    pointer-events: none;
+    font-style: normal;
+  }
+  .intro :global(.intro-ripple) {
+    width: 46px;
+    height: 46px;
+    margin: -23px 0 0 -23px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+  }
+  .intro :global(.intro-spark) {
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+  }
+
+  /* Liquid merge */
+  .goo {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    filter: url(#intro-goo);
+  }
+  .goo :global(.blob) {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .solo {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 4;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 60px var(--accent);
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  /* Cursor */
+  .cursor {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 8;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .cursor svg {
+    display: block;
+    width: 28px;
+    height: 28px;
+    transform-origin: 5px 4px;
+    transition: transform 380ms var(--intro-spring, ease-out);
+    filter: drop-shadow(0 6px 10px oklch(0 0 0 / 0.5));
+  }
+  .cursor:global(.down) svg {
+    transform: scale(0.75) rotate(-8deg);
+    transition-duration: 90ms;
+  }
+  .trails :global(.trail) {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 7;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 50%;
+    background: var(--accent);
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  /* Logo. Same type as .hd-logo in Header.astro, so the scaled-down splash
+     lands on it pixel for pixel. */
+  .intro-logo {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 5;
+    display: inline-flex;
+    translate: -50% -50%;
     font-family: var(--font-display);
     font-size: clamp(5rem, 22vw, 11rem);
     font-weight: 800;
@@ -44,30 +702,41 @@
     line-height: 1;
     color: var(--fg);
     transform-origin: left center;
-    will-change: transform;
+    pointer-events: none;
   }
-
   .ch {
     display: inline-block;
     overflow: hidden;
     padding-block: 0.08em;
   }
-
-  /* Start hidden; app.ts animates them in once the font is ready. */
+  /* Start hidden; intro.ts animates them in. */
   .ch > * {
     display: inline-block;
-    transform: translateY(110%);
+    transform: translateY(115%);
   }
-
   .dot {
     overflow: visible;
   }
-
   .dot i {
     color: var(--accent);
     font-style: normal;
-    transform-origin: 50% 80%;
+    transform-origin: 50% 82%;
     transform: scale(0);
+  }
+
+  .skip-hint {
+    position: absolute;
+    left: 50%;
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+    z-index: 9;
+    translate: -50% 0;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--fg-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: opacity 400ms;
   }
 
   /* Hold the header logo and the first reveals until the splash hands over. */

@@ -272,8 +272,15 @@ const { t, locale } = Astro.props
      spans two of them), social icons spread evenly below. */
   .sheet-tools :global(.toggles) {
     display: grid;
-    grid-template-columns: 2fr 1fr;
+    grid-template-columns: 2fr 1fr 1fr;
     justify-items: center;
+  }
+
+  /* No replay button with reduced motion (Toggles.astro). */
+  @media (prefers-reduced-motion: reduce) {
+    .sheet-tools :global(.toggles) {
+      grid-template-columns: 2fr 1fr;
+    }
   }
 
   .sheet-tools :global(.lang) {

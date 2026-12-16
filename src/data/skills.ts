@@ -110,6 +110,20 @@ export const skills: Skill[] = [
 
   // --- front-end ---
   {
+    id: 'html',
+    name: 'HTML',
+    group: 'frontend',
+    icon: 'simple-icons:html5',
+    color: { light: '#e34f26', dark: '#ef5b33' },
+  },
+  {
+    id: 'css',
+    name: 'CSS',
+    group: 'frontend',
+    icon: 'simple-icons:css',
+    color: { light: '#663399', dark: '#a776e1' },
+  },
+  {
     id: 'vue',
     name: 'Vue.js',
     group: 'frontend',

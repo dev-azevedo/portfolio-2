@@ -43,6 +43,16 @@ const langs = [
     <Icon name="lucide:sun" class="when-dark" />
     <Icon name="lucide:moon" class="when-light" />
   </button>
+
+  <button
+    type="button"
+    class="tool replay"
+    data-intro-replay
+    aria-label={t.intro.replay}
+    title={t.intro.replay}
+  >
+    <Icon name="lucide:clapperboard" />
+  </button>
 </div>
 
 <style>
@@ -90,6 +100,13 @@ const langs = [
     .tool:hover {
       color: var(--fg);
       background: var(--bg-raised);
+    }
+  }
+
+  /* The intro never plays with reduced motion, so nothing to replay. */
+  @media (prefers-reduced-motion: reduce) {
+    .replay {
+      display: none;
     }
   }
 

@@ -4,17 +4,18 @@ import type { Skill } from '@/types/content'
 
 interface Props {
   skill: Skill
-  /** `slot` = square inventory tile, `chip` = inline pill. */
+  /** `slot` = square tile of the skills wheel (a button), `chip` = inline pill. */
   variant?: 'chip' | 'slot'
 }
 
 const { skill, variant = 'chip' } = Astro.props
+const Tag = variant === 'slot' ? 'button' : 'span'
 const style = skill.color
   ? `--brand-light: ${skill.color.light}; --brand-dark: ${skill.color.dark}`
   : undefined
 ---
 
-<span class:list={['tech', variant]} style={style}>
+<Tag class:list={['tech', variant]} style={style} type={variant === 'slot' ? 'button' : undefined}>
   {
     skill.icon ? (
       <Icon name={skill.icon} class="tech-icon" />
@@ -25,7 +26,21 @@ const style = skill.color
     )
   }
   <span class="tech-name">{skill.name}</span>
-</span>
+  {
+    /* Same tile in the opposite theme, revealed by a growing circle on
+       hover and while it is the wheel's current skill. */
+    variant === 'slot' && (
+      <span class="slot-alt theme-invert" aria-hidden="true">
+        {skill.icon ? (
+          <Icon name={skill.icon} class="tech-icon" />
+        ) : (
+          <span class="tech-icon mono">{skill.monogram}</span>
+        )}
+        <span class="tech-name">{skill.name}</span>
+      </span>
+    )
+  }
+</Tag>
 
 <style>
   .tech {
@@ -71,7 +86,8 @@ const style = skill.color
   }
 
   /* slot */
-  .slot {
+  .slot,
+  .slot-alt {
     flex-direction: column;
     justify-content: center;
     gap: 0.625rem;
@@ -81,10 +97,32 @@ const style = skill.color
     font-size: var(--text-sm);
     background: var(--bg-sunken);
     border-radius: calc(var(--radius) * 0.75);
-    transition:
-      transform var(--dur) var(--ease),
-      background-color var(--dur) var(--ease),
-      color var(--dur) var(--ease);
+  }
+
+  .slot {
+    position: relative;
+    cursor: pointer;
+    transition: transform var(--dur) var(--ease);
+  }
+
+  /* Covers the tile, border included, so both layouts line up exactly.
+     Only the radius is animated: the origin (set in skills-wheel.ts) must jump. */
+  .slot-alt {
+    --brand: var(--brand-light, var(--fg));
+    position: absolute;
+    inset: -1px;
+    display: inline-flex;
+    align-items: center;
+    line-height: 1.1;
+    color: var(--fg);
+    background: var(--bg-raised);
+    pointer-events: none;
+    clip-path: circle(var(--reveal-r) at var(--reveal-x, 50%) var(--reveal-y, 50%));
+    transition: --reveal-r 450ms var(--ease-in-out);
+  }
+
+  :global([data-mode='4k'][data-theme='light']) .slot-alt {
+    --brand: var(--brand-dark, var(--fg));
   }
 
   .slot :global(.tech-icon) {
@@ -97,15 +135,19 @@ const style = skill.color
     border-width: 2px;
   }
 
-  :global([data-mode='4k']) .slot {
+  :global([data-mode='4k']) .slot,
+  :global([data-mode='4k']) .slot-alt {
     border: var(--border);
     font-weight: 500;
   }
 
+  :global(.is-on) > .slot .slot-alt {
+    --reveal-r: var(--reveal-reach, 12rem);
+  }
+
   @media (hover: hover) {
-    .slot:hover {
-      color: var(--fg);
-      background: var(--bg-raised);
+    .slot:hover .slot-alt {
+      --reveal-r: var(--reveal-reach, 12rem);
     }
     :global([data-mode='4k']) .slot:hover {
       transform: translateY(-2px);

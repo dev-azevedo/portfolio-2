@@ -47,7 +47,9 @@
   --dur: 320ms;
 }
 
-[data-mode='4k'][data-theme='dark'] {
+/* `.theme-invert` gives a subtree the opposite theme's tokens. */
+[data-mode='4k'][data-theme='dark'],
+[data-mode='4k'][data-theme='light'] .theme-invert {
   --bg: oklch(0.165 0.014 300);
   --bg-raised: oklch(0.215 0.018 300);
   --bg-sunken: oklch(0.135 0.012 300);
@@ -63,6 +65,11 @@
   --ok: oklch(0.8 0.15 155);
   --focus: oklch(0.82 0.12 300);
 
+  /* Flat section backgrounds (see .tone-*). */
+  --tone-neutral: oklch(0.2 0.006 280);
+  --tone-cool: oklch(0.2 0.032 235);
+  --tone-lilac: oklch(0.205 0.032 300);
+
   --border: 1px solid var(--line);
   --shadow: 0 1px 0 0 oklch(1 0 0 / 0.04) inset, 0 1px 2px oklch(0 0 0 / 0.4),
     0 12px 32px -12px oklch(0 0 0 / 0.6);
@@ -72,7 +79,8 @@
   color-scheme: dark;
 }
 
-[data-mode='4k'][data-theme='light'] {
+[data-mode='4k'][data-theme='light'],
+[data-mode='4k'][data-theme='dark'] .theme-invert {
   --bg: oklch(0.985 0.004 300);
   --bg-raised: oklch(1 0.002 300);
   --bg-sunken: oklch(0.955 0.008 300);
@@ -87,6 +95,10 @@
   --accent-2: oklch(0.6 0.15 65);
   --ok: oklch(0.55 0.14 155);
   --focus: oklch(0.52 0.21 300);
+
+  --tone-neutral: oklch(0.955 0.004 280);
+  --tone-cool: oklch(0.962 0.016 215);
+  --tone-lilac: oklch(0.958 0.014 300);
 
   --border: 1px solid var(--line);
   --shadow: 0 1px 2px oklch(0.3 0.05 300 / 0.06), 0 8px 24px -12px oklch(0.3 0.08 300 / 0.18);
@@ -193,10 +205,25 @@
   position: relative;
 }
 
-/* Alternating sunken band between sections of the sales half. */
-.section-band {
-  background: var(--bg-sunken);
-  border-block: var(--border);
+/* Flat colour blocks: sections alternate between the page background and
+   one of these tones. `--bg` follows, so anything inside that is painted
+   "page colour" matches its own section. */
+.tone-neutral,
+.tone-cool,
+.tone-lilac {
+  background: var(--bg);
+}
+
+.tone-neutral {
+  --bg: var(--tone-neutral);
+}
+
+.tone-cool {
+  --bg: var(--tone-cool);
+}
+
+.tone-lilac {
+  --bg: var(--tone-lilac);
 }
 
 /* ---------------------------------------------------------- primitives -- */
@@ -338,6 +365,14 @@
   z-index: 1;
 }
 
+/* Same reveal, scaled down to a skill tile on hover (TechChip.astro).
+   Registered so the radius can be transitioned on its own. */
+@property --reveal-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 /* ------------------------------------------ language switch (VT, MPA) -- */
 
 /* Same-origin navigations (the / <-> /en switch) swap with no white flash.
@@ -439,22 +474,6 @@ html.lang-nav [data-reveal] {
     transform: none;
   }
 
-  /* Tech chips pop in one by one, in list order, once their group is
-     revealed (--chip-i is set in Skills.astro). */
-  .js .bag[data-reveal] [data-chip] {
-    opacity: 0;
-    transform: translateY(6px) scale(0.7);
-  }
-
-  .js .bag[data-reveal].is-revealed [data-chip] {
-    opacity: 1;
-    transform: none;
-    transition:
-      opacity 300ms var(--ease-out-quint),
-      transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
-    transition-delay: calc(var(--reveal-delay, 0ms) + 180ms + var(--chip-i, 0) * 55ms);
-  }
-
   /* Own compositor layer while waiting and entering: only opacity and
      transform change, so the card is never repainted mid-animation. */
   .js [data-card] {
@@ -493,9 +512,173 @@ html.lang-nav [data-reveal] {
     }
   }
 
-  html.lang-nav [data-card],
-  html.lang-nav [data-chip] {
+  html.lang-nav [data-card] {
     transition: none !important;
+  }
+}
+
+/* --------------------------------------------------------- icon motion -- */
+
+/* Each glyph moves the way it reads: arrows point, chevrons nudge, the
+   WhatsApp mark rings, the close X turns. Icon.astro stamps `data-icon`. */
+@media (prefers-reduced-motion: no-preference) {
+  .icon {
+    transition: transform var(--dur) var(--ease);
+  }
+
+  @media (hover: hover) {
+    /* Arrows lean toward where the link goes. */
+    a:hover > [data-icon='lucide:arrow-up-right'],
+    a:focus-visible > [data-icon='lucide:arrow-up-right'] {
+      transform: translate(3px, -3px);
+    }
+
+    button:hover > [data-icon='lucide:chevron-left'] {
+      transform: translateX(-3px);
+    }
+
+    button:hover > [data-icon='lucide:chevron-right'] {
+      transform: translateX(3px);
+    }
+
+    /* WhatsApp mark rings like a phone. */
+    a:hover > [data-icon='simple-icons:whatsapp'] {
+      animation: icon-ring 700ms var(--ease-in-out);
+    }
+
+    /* Brand marks (GitHub, LinkedIn…) hop up a little. */
+    a:hover > [data-icon^='simple-icons:']:not([data-icon='simple-icons:whatsapp']) {
+      transform: translateY(-2px) scale(1.12) rotate(-6deg);
+    }
+
+    /* Close buttons: the X turns a quarter. */
+    button:hover > [data-icon='lucide:x'] {
+      transform: rotate(90deg);
+    }
+
+    /* Menu: the bars spread like a hand fan. */
+    button:hover > [data-icon='lucide:menu'] {
+      transform: scaleX(1.15);
+    }
+
+    /* Theme toggle: the sun turns, the moon rocks. */
+    .tool:hover > [data-icon='lucide:sun'] {
+      transform: rotate(45deg);
+    }
+
+    .tool:hover > [data-icon='lucide:moon'] {
+      transform: rotate(-18deg) scale(1.08);
+    }
+
+    /* Replay intro: the clapper snaps. */
+    .tool:hover > [data-icon='lucide:clapperboard'] {
+      animation: icon-clap 500ms var(--ease-out-quint);
+    }
+
+    button:hover > [data-icon='lucide:play'],
+    button:hover > [data-icon='lucide:pause'] {
+      transform: scale(1.15);
+    }
+
+    /* Screenshot zoom hint grows as the shot is hovered. */
+    .open:hover .zoom > .icon {
+      transform: scale(1.15);
+    }
+
+    /* Service badge pops when its card is hovered. */
+    .card:hover .badge-icon > .icon {
+      animation: icon-pop 550ms var(--ease-out-quint);
+    }
+  }
+
+  /* Pressing any icon button gives a small squash (beats the hover moves). */
+  button:active > .icon[data-icon] {
+    transform: scale(0.88);
+    transition-duration: 120ms;
+  }
+
+  /* Theme toggle: the glyph that appears spins in. */
+  [data-theme-toggle] > .icon {
+    animation: icon-spin-in 500ms var(--ease-out-quint);
+  }
+
+  /* Floating WhatsApp button: a short ring every few seconds, still while
+     the pointer is on it (hover rings it once on its own). */
+  .fab > .icon {
+    animation: icon-ring-idle 7s var(--ease-in-out) 3s infinite;
+  }
+
+  @media (hover: hover) {
+    .fab:hover > .icon {
+      animation: icon-ring 700ms var(--ease-in-out);
+    }
+  }
+
+  /* Service checklists tick in one by one as their card lands. */
+  .js [data-card] .check {
+    transition: transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition-delay: calc(var(--card-delay, 0ms) + 350ms + var(--check-i, 0) * 70ms);
+  }
+
+  .js [data-card]:not(.is-revealed) .check {
+    transform: scale(0) rotate(-30deg);
+  }
+
+  .checks li:nth-child(2) { --check-i: 1; }
+  .checks li:nth-child(3) { --check-i: 2; }
+  .checks li:nth-child(4) { --check-i: 3; }
+  .checks li:nth-child(5) { --check-i: 4; }
+  .checks li:nth-child(n + 6) { --check-i: 5; }
+
+  html.lang-nav [data-card] .check {
+    transition: none !important;
+  }
+}
+
+@keyframes icon-ring {
+  0%,
+  100% { transform: rotate(0); }
+  15% { transform: rotate(-14deg) scale(1.1); }
+  30% { transform: rotate(12deg) scale(1.1); }
+  45% { transform: rotate(-9deg) scale(1.08); }
+  60% { transform: rotate(6deg) scale(1.04); }
+  75% { transform: rotate(-3deg); }
+}
+
+/* Same ring squeezed into the first ~10% of a long, otherwise still cycle. */
+@keyframes icon-ring-idle {
+  0%,
+  10%,
+  100% { transform: rotate(0); }
+  1.5% { transform: rotate(-14deg) scale(1.1); }
+  3% { transform: rotate(12deg) scale(1.1); }
+  4.5% { transform: rotate(-9deg) scale(1.08); }
+  6% { transform: rotate(6deg) scale(1.04); }
+  7.5% { transform: rotate(-3deg); }
+}
+
+@keyframes icon-clap {
+  0%,
+  100% { transform: none; }
+  35% { transform: rotate(-14deg) scale(1.1); }
+  60% { transform: rotate(6deg); }
+}
+
+@keyframes icon-pop {
+  0% { transform: none; }
+  40% { transform: scale(1.18) rotate(-8deg); }
+  70% { transform: scale(0.96) rotate(3deg); }
+  100% { transform: none; }
+}
+
+@keyframes icon-spin-in {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
