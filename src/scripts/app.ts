@@ -200,6 +200,52 @@ const sections = [
   return el ? [el] : []
 })
 
+const navPill = document.querySelector<HTMLElement>('[data-nav-pill]')
+const deskLinks = [...document.querySelectorAll<HTMLAnchorElement>('.nav [data-nav-link]')]
+// While a nav click scrolls the page, the pill stays on the clicked item
+// instead of hopping across every section on the way.
+let navLocked = false
+
+function placePill(jump = false): void {
+  if (!navPill) return
+  const link = deskLinks.find((l) => l.getAttribute('aria-current') === 'true')
+  if (!link || !link.offsetWidth) {
+    navPill.classList.remove('on')
+    return
+  }
+  // Coming from hidden, appear in place rather than slide in from the left.
+  const appear = jump || !navPill.classList.contains('on')
+  navPill.classList.toggle('jump', appear)
+  navPill.style.setProperty('--pill-x', `${link.offsetLeft}px`)
+  navPill.style.setProperty('--pill-w', `${link.offsetWidth}px`)
+  if (appear) void navPill.offsetWidth
+  navPill.classList.add('on')
+  if (appear) requestAnimationFrame(() => navPill.classList.remove('jump'))
+}
+
+function setCurrent(hash: string): void {
+  navLinks.forEach((link) => {
+    if (hash && link.hash === hash) link.setAttribute('aria-current', 'true')
+    else link.removeAttribute('aria-current')
+  })
+  placePill()
+}
+
+deskLinks.forEach((link) => {
+  link.addEventListener('click', () => {
+    setCurrent(link.hash)
+    navLocked = true
+    const unlock = () => {
+      navLocked = false
+      removeEventListener('scrollend', unlock)
+    }
+    addEventListener('scrollend', unlock)
+    setTimeout(unlock, 1500) // no scrollend (old browsers, already there)
+  })
+})
+addEventListener('resize', () => placePill(true))
+void document.fonts.ready.then(() => placePill(true))
+
 if (sections.length && 'IntersectionObserver' in window) {
   const visible = new Map<string, number>()
   const spy = new IntersectionObserver(
@@ -213,10 +259,8 @@ if (sections.length && 'IntersectionObserver' in window) {
           bestRatio = ratio
         }
       }
-      navLinks.forEach((link) => {
-        if (link.hash === `#${best}` && bestRatio > 0) link.setAttribute('aria-current', 'true')
-        else link.removeAttribute('aria-current')
-      })
+      if (navLocked) return
+      setCurrent(bestRatio > 0 ? `#${best}` : '')
     },
     { rootMargin: '-35% 0px -55% 0px', threshold: [0, 0.01, 0.5, 1] },
   )

@@ -21,6 +21,7 @@ const { t, locale } = Astro.props
     </a>
 
     <nav class="nav" aria-label={t.nav.primary}>
+      <span class="nav-pill" data-nav-pill aria-hidden="true"></span>
       <ul>
         {
           navItems.map((item) => (
@@ -108,14 +109,51 @@ const { t, locale } = Astro.props
     font-style: normal;
   }
 
+  /* Positioned: the nav links measure against it (sliding pill). */
   .nav {
+    position: relative;
     margin-inline: auto;
     display: none;
   }
 
+
   .nav ul {
     display: flex;
     gap: 0.25rem;
+  }
+
+  .nav a {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* One pill for the whole nav, slid under the current item like a switch
+     (app.ts sets its position and width). */
+  .nav-pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: var(--pill-w, 0px);
+    transform: translateX(var(--pill-x, 0px));
+    border-radius: var(--radius-pill);
+    background: var(--bg-raised);
+    box-shadow: inset 0 0 0 1px var(--line);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 520ms cubic-bezier(0.34, 1.35, 0.64, 1),
+      width 520ms cubic-bezier(0.34, 1.35, 0.64, 1),
+      opacity 200ms ease;
+  }
+
+  .nav-pill:global(.on) {
+    opacity: 1;
+  }
+
+  /* Placed without sliding (first show, resize). */
+  .nav-pill:global(.jump) {
+    transition: opacity 200ms ease;
   }
 
   .nav a,
@@ -140,10 +178,6 @@ const { t, locale } = Astro.props
     color: var(--fg);
   }
 
-  :global([data-mode='4k']) .nav a[aria-current='true'] {
-    background: var(--bg-raised);
-    box-shadow: inset 0 0 0 1px var(--line);
-  }
 
   @media (hover: hover) {
     .nav a:hover {
