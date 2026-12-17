@@ -116,12 +116,33 @@ const jsonLd = noindex ? null : profileJsonLd(locale, site, new URL(avatar.src, 
         } catch (e) {}
         var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-        // Arriving from the language switch (app.ts stores the scroll position
-        // on click). pagereveal fires once the DOM is parsed but before the
-        // first frame: restore the scroll, tag the view transition (the old
-        // page fades out on top, see global.css) and start the entrance:
-        // titles rise line by line out of a mask, like the intro logo, and
-        // the rest of the text fades up just after.
+        // Language switch entrance: titles rise line by line out of a mask,
+        // like the intro logo, and the rest of the text fades up just after.
+        // Two ways in: the in-place swap (app.ts calls these two hooks), or a
+        // plain navigation without motion (app.ts stores the scroll position
+        // on click and this script picks it up at pagereveal, before the
+        // first frame).
+        var onScreen = function (el) {
+          var r = el.getBoundingClientRect()
+          return r.width > 0 && r.bottom >= 0 && r.top <= window.innerHeight
+        }
+        var langTimer = 0
+        // What is already in view counts as revealed: the scroll reveal must
+        // not replay on top of this entrance.
+        window.__langPrepare = function () {
+          root.classList.add('lang-nav')
+          ;[].forEach.call(document.querySelectorAll('[data-reveal], [data-card]'), function (el) {
+            if (onScreen(el)) el.classList.add('is-revealed')
+          })
+        }
+        window.__langEnter = function (base) {
+          clearTimeout(langTimer)
+          langTimer = setTimeout(function () {
+            root.classList.remove('lang-nav')
+          }, 1800)
+          if (!reduced) entrance(base)
+        }
+
         var langNav = null
         try {
           langNav = JSON.parse(sessionStorage.getItem('lang-nav') || 'null')
@@ -131,122 +152,112 @@ const jsonLd = noindex ? null : profileJsonLd(locale, site, new URL(avatar.src, 
           root.classList.add('lang-nav')
           window.addEventListener('pagereveal', function (e) {
             if (langNav.y) window.scrollTo({ top: langNav.y, behavior: 'instant' })
+            // The old page fades out on top (global.css).
             if (e.viewTransition) e.viewTransition.types.add('lang')
-            setTimeout(function () {
-              root.classList.remove('lang-nav')
-            }, 1800)
-
-            var vh = window.innerHeight
-            var onScreen = function (el) {
-              var r = el.getBoundingClientRect()
-              return r.width > 0 && r.bottom >= 0 && r.top <= vh
-            }
-            // What is already in view counts as revealed: the scroll reveal
-            // must not replay on top of this entrance.
-            ;[].forEach.call(document.querySelectorAll('[data-reveal], [data-card]'), function (el) {
-              if (onScreen(el)) el.classList.add('is-revealed')
-            })
-            if (reduced) return
-
-            var ease = 'cubic-bezier(0.22, 1, 0.36, 1)'
+            window.__langPrepare()
             // Let the old page's 150ms fade-out cover the start.
-            var base = e.viewTransition ? 110 : 0
-
-            // Rewrites a plain-text title as one masked block per rendered
-            // line; returns the inner spans, or null if it holds markup.
-            var splitLines = function (el) {
-              for (var n = 0; n < el.childNodes.length; n++) {
-                if (el.childNodes[n].nodeType !== 3) return null
-              }
-              var words = el.textContent.trim().split(/\s+/)
-              el.textContent = ''
-              var spans = words.map(function (w, i) {
-                var s = document.createElement('span')
-                s.textContent = w
-                el.appendChild(s)
-                if (i < words.length - 1) el.appendChild(document.createTextNode(' '))
-                return s
-              })
-              var lines = []
-              var top = null
-              spans.forEach(function (s) {
-                if (s.offsetTop !== top) {
-                  lines.push([])
-                  top = s.offsetTop
-                }
-                lines[lines.length - 1].push(s.textContent)
-              })
-              el.textContent = ''
-              return lines.map(function (words) {
-                var mask = document.createElement('span')
-                var inner = document.createElement('span')
-                mask.className = 'lt-line'
-                inner.textContent = words.join(' ')
-                mask.appendChild(inner)
-                el.appendChild(mask)
-                return inner
-              })
-            }
-
-            var titles = [].filter.call(document.querySelectorAll('main h1, main h2'), onScreen)
-            titles.forEach(function (h, ti) {
-              var original = h.innerHTML
-              var lines = splitLines(h)
-              var anims = lines
-                ? lines.map(function (ln, i) {
-                    return ln.animate([{ transform: 'translateY(105%)' }, { transform: 'none' }], {
-                      duration: 700,
-                      delay: base + ti * 80 + i * 90,
-                      easing: ease,
-                      fill: 'backwards',
-                    })
-                  })
-                : [
-                    h.animate(
-                      [{ opacity: 0, transform: 'translateY(0.4em)' }, { opacity: 1, transform: 'none' }],
-                      { duration: 600, delay: base + ti * 80, easing: ease, fill: 'backwards' },
-                    ),
-                  ]
-              Promise.all(
-                anims.map(function (a) {
-                  return a.finished
-                }),
-              ).then(function () {
-                // Back to the original markup so it rewraps on resize.
-                h.innerHTML = original
-              })
-            })
-
-            // The rest: outermost visible text blocks only, so nothing fades
-            // twice through a parent.
-            var body = [].filter.call(
-              document.querySelectorAll(
-                'main .kicker, main p, main li, main dt, main dd, main .btn, main figcaption',
-              ),
-              function (el) {
-                // The skills wheel places its own items.
-                return onScreen(el) && !el.closest('h1, h2, [data-stage]')
-              },
-            )
-            body
-              .filter(function (el) {
-                return !body.some(function (other) {
-                  return other !== el && other.contains(el)
-                })
-              })
-              .forEach(function (el, i) {
-                el.animate(
-                  [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
-                  {
-                    duration: 450,
-                    delay: base + 200 + Math.min(i, 10) * 45,
-                    easing: ease,
-                    fill: 'backwards',
-                  },
-                )
-              })
+            window.__langEnter(e.viewTransition ? 110 : 0)
           })
         }
+
+        function entrance(base) {
+          var ease = 'cubic-bezier(0.22, 1, 0.36, 1)'
+
+          // Rewrites a plain-text title as one masked block per rendered
+          // line; returns the inner spans, or null if it holds markup.
+          var splitLines = function (el) {
+            for (var n = 0; n < el.childNodes.length; n++) {
+              if (el.childNodes[n].nodeType !== 3) return null
+            }
+            var words = el.textContent.trim().split(/\s+/)
+            el.textContent = ''
+            var spans = words.map(function (w, i) {
+              var s = document.createElement('span')
+              s.textContent = w
+              el.appendChild(s)
+              if (i < words.length - 1) el.appendChild(document.createTextNode(' '))
+              return s
+            })
+            var lines = []
+            var top = null
+            spans.forEach(function (s) {
+              if (s.offsetTop !== top) {
+                lines.push([])
+                top = s.offsetTop
+              }
+              lines[lines.length - 1].push(s.textContent)
+            })
+            el.textContent = ''
+            return lines.map(function (words) {
+              var mask = document.createElement('span')
+              var inner = document.createElement('span')
+              mask.className = 'lt-line'
+              inner.textContent = words.join(' ')
+              mask.appendChild(inner)
+              el.appendChild(mask)
+              return inner
+            })
+          }
+
+          var titles = [].filter.call(document.querySelectorAll('main h1, main h2'), onScreen)
+          titles.forEach(function (h, ti) {
+            var original = h.innerHTML
+            var lines = splitLines(h)
+            var anims = lines
+              ? lines.map(function (ln, i) {
+                  return ln.animate([{ transform: 'translateY(105%)' }, { transform: 'none' }], {
+                    duration: 700,
+                    delay: base + ti * 80 + i * 90,
+                    easing: ease,
+                    fill: 'backwards',
+                  })
+                })
+              : [
+                  h.animate(
+                    [{ opacity: 0, transform: 'translateY(0.4em)' }, { opacity: 1, transform: 'none' }],
+                    { duration: 600, delay: base + ti * 80, easing: ease, fill: 'backwards' },
+                  ),
+                ]
+            Promise.all(
+              anims.map(function (a) {
+                return a.finished
+              }),
+            ).then(function () {
+              // Back to the original markup so it rewraps on resize.
+              h.innerHTML = original
+            })
+          })
+
+          // The rest: outermost visible text blocks only, so nothing fades
+          // twice through a parent.
+          var body = [].filter.call(
+            document.querySelectorAll(
+              'main .kicker, main p, main li, main dt, main dd, main .btn, main figcaption',
+            ),
+            function (el) {
+              // The skills wheel places its own items.
+              return onScreen(el) && !el.closest('h1, h2, [data-stage]')
+            },
+          )
+          body
+            .filter(function (el) {
+              return !body.some(function (other) {
+                return other !== el && other.contains(el)
+              })
+            })
+            .forEach(function (el, i) {
+              el.animate(
+                [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
+                {
+                  duration: 450,
+                  delay: base + 200 + Math.min(i, 10) * 45,
+                  easing: ease,
+                  fill: 'backwards',
+                },
+              )
+            })
+        }
+
         // Opening splash: every load except a language switch, never with
         // reduced motion. The timeout is a failsafe so a script error can't
         // leave the page covered.

@@ -59,6 +59,8 @@ const SOFT = makeSpring(170, 20)
 const CAM = makeSpring(90, 17)
 const easeInOut = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2)
 const easeOut = (p: number) => 1 - Math.pow(1 - p, 3)
+/** The logo's flight between the centre and the header, both ways. */
+const FLY = 'cubic-bezier(0.65, 0, 0.35, 1)'
 
 /* ------------------------------------------------------ cancel tokens -- */
 
@@ -126,7 +128,7 @@ export async function runIntro(overlay: HTMLElement): Promise<void> {
     cancelAnimationFrame(rafLoop)
     overlay.getAnimations({ subtree: true }).forEach((a) => a.cancel())
     root.classList.remove('intro-play')
-    overlay.remove()
+    // Hidden, not removed: the language switch reuses its logo.
   }
 
   overlay.addEventListener('click', () => {
@@ -526,19 +528,15 @@ export async function runIntro(overlay: HTMLElement): Promise<void> {
     await wait(900, t)
 
     // FLIP onto the header logo while the backdrop clears.
-    const from = logo.getBoundingClientRect()
-    const to = target!.getBoundingClientRect()
-    const scale = parseFloat(getComputedStyle(target!).fontSize) / fs
-    const dx = to.left - from.left
-    const dy = to.top + to.height / 2 - (from.top + from.height / 2)
+    const home = headerTransform(logo, target!)
     overlay.animate([{ backgroundColor: getComputedStyle(overlay).backgroundColor }, { backgroundColor: 'transparent' }], {
       duration: 600, delay: 300, easing: 'linear', fill: 'forwards',
     })
     overlay.querySelectorAll('.skip-hint').forEach((a) =>
       a.animate([{}, { opacity: 0 }], { duration: 500, fill: 'forwards' }),
     )
-    await play(logo, [{ transform: 'none' }, { transform: `translate(${dx}px, ${dy}px) scale(${scale})` }], {
-      duration: 900, easing: 'cubic-bezier(0.65, 0, 0.35, 1)',
+    await play(logo, [{ transform: 'none' }, { transform: home }], {
+      duration: 900, easing: FLY,
     }, t)
   }
 
@@ -576,4 +574,124 @@ export async function runIntro(overlay: HTMLElement): Promise<void> {
     // A skip cancels this run and starts its own; anything else bails out.
     if (!(e instanceof Cancelled)) finish()
   }
+}
+
+/* ---------------------------------------------------- language switch -- */
+
+/*
+ * One document throughout (app.ts swaps the content, no navigation): the
+ * header logo flies to full screen, the dot circles it while the other
+ * language is swapped in underneath, and the logo flies home over it.
+ */
+
+/** Transform that lays the centred splash logo over the header logo. */
+function headerTransform(logo: HTMLElement, target: HTMLElement): string {
+  const from = logo.getBoundingClientRect()
+  const to = target.getBoundingClientRect()
+  const scale = parseFloat(getComputedStyle(target).fontSize) / parseFloat(getComputedStyle(logo).fontSize)
+  const dx = to.left - from.left
+  const dy = to.top + to.height / 2 - (from.top + from.height / 2)
+  return `translate(${dx}px, ${dy}px) scale(${scale})`
+}
+
+const parts = (overlay: HTMLElement) => ({
+  logo: overlay.querySelector<HTMLElement>('.intro-logo'),
+  // Looked up each time: the swap replaces the header.
+  target: document.querySelector<HTMLElement>('.hd-logo'),
+})
+
+/**
+ * Header logo → full screen: the intro's last move played backwards (same
+ * curve, same 900ms, the backdrop fading in where it fades out there).
+ * False when there is no logo to fly.
+ */
+export async function logoToScreen(overlay: HTMLElement): Promise<boolean> {
+  const { logo, target } = parts(overlay)
+  if (!logo || !target?.offsetWidth) return false
+  // Show the overlay first: a hidden logo measures as a zero box at 0,0.
+  root.classList.add('lang-logo')
+  const from = headerTransform(logo, target)
+  const bg = getComputedStyle(overlay).backgroundColor
+  overlay.animate([{ backgroundColor: 'transparent' }, { backgroundColor: bg }], {
+    duration: 600, easing: 'linear', fill: 'forwards',
+  })
+  await logo.animate([{ transform: from }, { transform: 'none' }], {
+    duration: 900, easing: FLY, fill: 'forwards',
+  }).finished
+  return true
+}
+
+/**
+ * The dot leaves its place, makes one full turn round the logo (up first)
+ * and lands back. Sampled into keyframes so the browser runs it off the
+ * main thread, swap or no swap.
+ */
+export async function orbitDot(overlay: HTMLElement): Promise<void> {
+  const { logo } = parts(overlay)
+  const dot = logo?.querySelector<HTMLElement>('.dot i')
+  if (!logo || !dot) return
+  const lr = logo.getBoundingClientRect()
+  const dr = dot.getBoundingClientRect()
+  const fs = parseFloat(getComputedStyle(logo).fontSize)
+  const cx = lr.left + lr.width / 2
+  const cy = lr.top + lr.height / 2
+  const dx0 = dr.left + dr.width / 2
+  const dy0 = dr.top + dr.height * 0.78
+  // An ellipse a little wider than the logo, entered and left radially.
+  const rx = lr.width / 2 + fs * 0.2
+  const ry = lr.height / 2 + fs * 0.2
+  const a0 = Math.atan2((dy0 - cy) / ry, (dx0 - cx) / rx)
+  const smooth = (p: number) => p * p * (3 - 2 * p)
+  const N = 90
+  const frames: Keyframe[] = Array.from({ length: N + 1 }, (_, i) => {
+    const p = i / N
+    const a = a0 - Math.PI * 2 * easeInOut(p)
+    const w = smooth(Math.max(0, Math.min(1, p / 0.16, (1 - p) / 0.16)))
+    const x = (cx + rx * Math.cos(a) - dx0) * w
+    const y = (cy + ry * Math.sin(a) - dy0) * w
+    return { transform: `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${(1 + 0.4 * w).toFixed(3)})` }
+  })
+  await dot.animate(frames, { duration: 1500, easing: 'linear' }).finished
+
+  // Landing, as in the intro: the dot squashes and a ring spreads from it.
+  const pr = dot.parentElement!.getBoundingClientRect()
+  const ring = document.createElement('i')
+  ring.className = 'intro-fx intro-ripple'
+  ring.style.left = `${pr.left + pr.width * 0.42}px`
+  ring.style.top = `${pr.top + pr.height * 0.72}px`
+  overlay.append(ring)
+  ring.animate([
+    { transform: 'scale(0.3)', opacity: 1 },
+    { transform: 'scale(4)', opacity: 0 },
+  ], { duration: 900, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).finished.finally(() => ring.remove())
+  await dot.animate([{ transform: 'scale(1.4, 0.7)' }, { transform: 'none' }], {
+    duration: BOUNCY.ms, easing: BOUNCY.css,
+  }).finished
+}
+
+/**
+ * Full screen → header, as at the end of the intro. `reveal` starts the
+ * page's own entrance as the backdrop starts to clear.
+ */
+export async function logoHome(overlay: HTMLElement, reveal: () => void): Promise<void> {
+  const { logo, target } = parts(overlay)
+  try {
+    if (!logo || !target) return
+    const home = headerTransform(logo, target)
+    reveal()
+    overlay.animate([{ backgroundColor: getComputedStyle(overlay).backgroundColor }, { backgroundColor: 'transparent' }], {
+      duration: 600, delay: 300, easing: 'linear', fill: 'forwards',
+    })
+    await logo.animate([{ transform: 'none' }, { transform: home }], {
+      duration: 900, easing: FLY, fill: 'forwards',
+    }).finished
+  } finally {
+    resetLangLogo(overlay)
+  }
+}
+
+/** Overlay hidden again, every animation on it dropped. */
+export function resetLangLogo(overlay: HTMLElement): void {
+  overlay.getAnimations({ subtree: true }).forEach((a) => a.cancel())
+  root.classList.remove('lang-logo')
 }

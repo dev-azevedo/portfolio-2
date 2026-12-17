@@ -164,7 +164,8 @@ const i = t.intro
     overflow: hidden;
   }
 
-  :global(html.intro-play) .intro {
+  :global(html.intro-play) .intro,
+  :global(html.lang-logo) .intro {
     position: fixed;
     inset: 0;
     z-index: 100;
@@ -704,9 +705,11 @@ const i = t.intro
     transform-origin: left center;
     pointer-events: none;
   }
+  /* Masked top and bottom only, so the letters can rise out of it without
+     the bold A losing its right leg. */
   .ch {
     display: inline-block;
-    overflow: hidden;
+    clip-path: inset(0 -0.3em);
     padding-block: 0.08em;
   }
   /* Start hidden; intro.ts animates them in. */
@@ -715,7 +718,7 @@ const i = t.intro
     transform: translateY(115%);
   }
   .dot {
-    overflow: visible;
+    clip-path: none;
   }
   .dot i {
     color: var(--accent);
@@ -740,8 +743,22 @@ const i = t.intro
   }
 
   /* Hold the header logo and the first reveals until the splash hands over. */
-  :global(html.intro-play .hd-logo) {
+  :global(html.intro-play .hd-logo),
+  :global(html.lang-logo .hd-logo) {
     opacity: 0;
+  }
+
+  /* Language switch (intro.ts, logoToScreen / logoFromScreen): the logo
+     alone, already drawn. */
+  :global(html.lang-logo) .intro {
+    cursor: default;
+  }
+  :global(html.lang-logo) :is(.scene, .goo, .solo, .trails, .cursor, .skip-hint) {
+    display: none;
+  }
+  :global(html.lang-logo) .ch > *,
+  :global(html.lang-logo) .dot i {
+    transform: none;
   }
 
   :global(html.js.intro-play [data-reveal].is-revealed) {

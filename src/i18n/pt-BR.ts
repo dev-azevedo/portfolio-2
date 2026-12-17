@@ -84,7 +84,7 @@ const ptBR = {
 
   experience: {
     heading: 'Experiência',
-    deck: 'De estagiário a coordenador de desenvolvimento em 5 anos, três deles liderando time, com o que entreguei em cada cargo.',
+    deck: 'De estagiário a coordenador de desenvolvimento em {years} anos, {leadYears} deles liderando time, com o que entreguei em cada cargo.',
     present: 'Atual',
     currentBadge: 'Cargo atual',
   },
@@ -136,23 +136,23 @@ const ptBR = {
     heading: 'Sobre',
     photoAlt: 'Jhonatan Azevedo de fone de ouvido, trabalhando no escritório',
     body: [
-      'Comecei em 2021 como estagiário e hoje coordeno o time de desenvolvimento. No caminho passei por júnior, pleno, tech lead e gestor de tecnologia. São cinco anos de carreira, três deles em posições de liderança.',
+      'Comecei em 2021 como estagiário e hoje coordeno o time de desenvolvimento. No caminho passei por júnior, pleno, tech lead e gestor de tecnologia. São {years} anos de carreira, {leadYears} deles em posições de liderança.',
       'Construo APIs e integrações para plataformas de cálculo tributário e aplicações financeiras: Python com FastAPI, Flask e Django, .NET com DDD e Entity Framework Core, Go com Gin e Node.js com Express. Ultimamente o foco é microserviços orientados a eventos, com RabbitMQ para mensageria e Docker para orquestrar os serviços.',
       'Liderar, para mim, é definir arquitetura e padrões, revisar código e fazer mentoria de júnior a sênior, e ser o ponto de contato entre tecnologia, produto e negócio, traduzindo requisito em solução técnica.',
     ],
     facts: {
       tenureLabel: 'Experiência',
-      tenureValue: '5 anos',
+      tenureValue: '{years} anos',
       pathLabel: 'Trajetória',
       pathValue: 'Estágio → coordenação',
       leadershipLabel: 'Liderança',
-      leadershipValue: '3 anos: Tech Lead, Gestor de Tecnologia e Coordenação',
+      leadershipValue: '{leadYears} anos: Tech Lead, Gestor de Tecnologia e Coordenação',
       degreeLabel: 'Graduação',
       degreeValue: 'Análise e Desenvolvimento de Sistemas, UNINTER Curitiba, 2021',
       postgradLabel: 'Pós-graduação',
       postgradValue: 'Ciência de Dados e Inteligência Artificial, UNINTER Curitiba, 2026',
       ageLabel: 'Idade',
-      ageValue: '27 anos',
+      ageValue: '{age} anos',
     },
   },
 

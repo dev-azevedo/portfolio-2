@@ -69,6 +69,8 @@ const { t } = useI18n(locale)
 </section>
 
 <script>
+  import { observe, onPage } from '@/scripts/page'
+
   interface Frame {
     src: string
     width: number
@@ -79,87 +81,93 @@ const { t } = useI18n(locale)
   const fill = (template: string, n: number, total: number) =>
     template.replace('{n}', String(n)).replace('{total}', String(total))
 
-  /* --- in-card carousel --- */
+  // Runs again after an in-place language swap (scripts/page.ts).
+  onPage((signal) => {
+    /* --- in-card carousel --- */
 
-  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((card) => {
-    const frames = [...card.querySelectorAll<HTMLElement>('[data-frame]')]
-    const count = card.querySelector<HTMLElement>('[data-count]')
-    let index = 0
+    document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((card) => {
+      const frames = [...card.querySelectorAll<HTMLElement>('[data-frame]')]
+      const count = card.querySelector<HTMLElement>('[data-count]')
+      let index = 0
 
-    const show = (next: number) => {
-      index = (next + frames.length) % frames.length
-      frames.forEach((frame, i) => frame.classList.toggle('is-active', i === index))
-      if (count) {
-        const [visual, spoken] = count.children as unknown as [HTMLElement, HTMLElement]
-        visual.textContent = `${index + 1}/${frames.length}`
-        spoken.textContent = fill(count.dataset.template!, index + 1, frames.length)
+      const show = (next: number) => {
+        index = (next + frames.length) % frames.length
+        frames.forEach((frame, i) => frame.classList.toggle('is-active', i === index))
+        if (count) {
+          const [visual, spoken] = count.children as unknown as [HTMLElement, HTMLElement]
+          visual.textContent = `${index + 1}/${frames.length}`
+          spoken.textContent = fill(count.dataset.template!, index + 1, frames.length)
+        }
       }
+
+      // Hidden frames are display:none, so lazy loading never fetches them
+      // until clicked, and the next screen flashed blank. Once the card nears
+      // the viewport, fetch the whole gallery.
+      const preload = observe(
+        new IntersectionObserver(
+          (entries) => {
+            if (!entries.some((entry) => entry.isIntersecting)) return
+            preload.disconnect()
+            card.querySelectorAll<HTMLImageElement>('[data-frame] img').forEach((shot) => {
+              shot.loading = 'eager'
+            })
+          },
+          { rootMargin: '400px 0px' },
+        ),
+        signal,
+      )
+      preload.observe(card)
+
+      card.querySelector('[data-prev]')?.addEventListener('click', () => show(index - 1))
+      card.querySelector('[data-next]')?.addEventListener('click', () => show(index + 1))
+      card.querySelector('[data-open]')?.addEventListener('click', () => {
+        openLightbox(JSON.parse(card.dataset.gallery!) as Frame[], index)
+      })
+    })
+
+    /* --- lightbox --- */
+
+    const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]')!
+    const img = document.createElement('img')
+    img.decoding = 'async'
+    dialog.querySelector('[data-lb-slot]')!.replaceWith(img)
+    const caption = dialog.querySelector<HTMLElement>('[data-lb-caption]')!
+    const counter = dialog.querySelector<HTMLElement>('[data-lb-count]')!
+    let frames: Frame[] = []
+    let current = 0
+
+    function render() {
+      const frame = frames[current]!
+      img.src = frame.src
+      img.width = frame.width
+      img.height = frame.height
+      img.alt = frame.alt
+      caption.textContent = frame.alt
+      counter.textContent = fill(counter.dataset.template!, current + 1, frames.length)
     }
 
-    // Hidden frames are display:none, so lazy loading never fetches them
-    // until clicked, and the next screen flashed blank. Once the card nears
-    // the viewport, fetch the whole gallery.
-    const preload = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return
-        preload.disconnect()
-        card.querySelectorAll<HTMLImageElement>('[data-frame] img').forEach((shot) => {
-          shot.loading = 'eager'
-        })
-      },
-      { rootMargin: '400px 0px' },
-    )
-    preload.observe(card)
+    function step(delta: number) {
+      current = (current + delta + frames.length) % frames.length
+      render()
+    }
 
-    card.querySelector('[data-prev]')?.addEventListener('click', () => show(index - 1))
-    card.querySelector('[data-next]')?.addEventListener('click', () => show(index + 1))
-    card.querySelector('[data-open]')?.addEventListener('click', () => {
-      openLightbox(JSON.parse(card.dataset.gallery!) as Frame[], index)
+    function openLightbox(list: Frame[], start: number) {
+      frames = list
+      current = start
+      render()
+      dialog.showModal()
+    }
+
+    dialog.querySelector('[data-lb-close]')!.addEventListener('click', () => dialog.close())
+    dialog.querySelector('[data-lb-prev]')!.addEventListener('click', () => step(-1))
+    dialog.querySelector('[data-lb-next]')!.addEventListener('click', () => step(1))
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close()
     })
-  })
-
-  /* --- lightbox --- */
-
-  const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]')!
-  const img = document.createElement('img')
-  img.decoding = 'async'
-  dialog.querySelector('[data-lb-slot]')!.replaceWith(img)
-  const caption = dialog.querySelector<HTMLElement>('[data-lb-caption]')!
-  const counter = dialog.querySelector<HTMLElement>('[data-lb-count]')!
-  let frames: Frame[] = []
-  let current = 0
-
-  function render() {
-    const frame = frames[current]!
-    img.src = frame.src
-    img.width = frame.width
-    img.height = frame.height
-    img.alt = frame.alt
-    caption.textContent = frame.alt
-    counter.textContent = fill(counter.dataset.template!, current + 1, frames.length)
-  }
-
-  function step(delta: number) {
-    current = (current + delta + frames.length) % frames.length
-    render()
-  }
-
-  function openLightbox(list: Frame[], start: number) {
-    frames = list
-    current = start
-    render()
-    dialog.showModal()
-  }
-
-  dialog.querySelector('[data-lb-close]')!.addEventListener('click', () => dialog.close())
-  dialog.querySelector('[data-lb-prev]')!.addEventListener('click', () => step(-1))
-  dialog.querySelector('[data-lb-next]')!.addEventListener('click', () => step(1))
-  dialog.addEventListener('click', (event) => {
-    if (event.target === dialog) dialog.close()
-  })
-  dialog.addEventListener('keydown', (event) => {
-    if (event.key === 'ArrowLeft') step(-1)
-    if (event.key === 'ArrowRight') step(1)
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') step(-1)
+      if (event.key === 'ArrowRight') step(1)
+    })
   })
 </script>
 

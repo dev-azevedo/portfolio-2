@@ -1,0 +1,16 @@
+---
+import { SINCE, yearsSince } from '@/data/profile'
+
+interface Props {
+  text: string
+}
+
+/* Splits on `{name}` and swaps each known placeholder for a span app.ts can
+   recount; anything else is plain text. */
+const parts = Astro.props.text.split(/(\{\w+\})/).map((part) => {
+  const since = SINCE[part.match(/^\{(\w+)\}$/)?.[1] ?? '']
+  return since ? { since, value: yearsSince(since) } : part
+})
+---
+
+{parts.map((part) => (typeof part === 'string' ? part : <span data-since={part.since}>{part.value}</span>))}

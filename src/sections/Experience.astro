@@ -140,103 +140,111 @@ const year = (iso: string | null) => (iso ? iso.slice(0, 4) : t.experience.prese
 </section>
 
 <script>
-  // Entrance: the level rows slide in one by one, then the open panel.
-  // Web Animations rather than transition-delay, so no delay is left on the
-  // buttons' own hover/selected transitions afterwards.
-  const maps = document.querySelectorAll<HTMLElement>('.map[data-tabs]')
-  const html = document.documentElement
-  const still =
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-    !('IntersectionObserver' in window)
-  const enter = (map: HTMLElement) => {
-    // On a language switch what is on screen is already in place.
-    if (!html.classList.contains('lang-nav')) {
-      const ease = 'cubic-bezier(0.22, 1, 0.36, 1)'
-      const levels = [...map.querySelectorAll<HTMLElement>('.level')]
-      // The rail joining the levels (wide screens) grows down with them.
-      map.querySelector<HTMLElement>('.levels')?.animate(
-        [
-          { transform: 'scaleY(0)', transformOrigin: 'top' },
-          { transform: 'scaleY(1)', transformOrigin: 'top' },
-        ],
-        {
-          duration: 300 + levels.length * 70,
-          delay: 150,
-          easing: ease,
-          fill: 'backwards',
-          pseudoElement: '::before',
-        },
-      )
-      levels.forEach((level, i) => {
-        level.animate(
+  import { observe, onPage } from '@/scripts/page'
+
+  // Runs again after an in-place language swap (scripts/page.ts).
+  onPage((signal) => {
+    // Entrance: the level rows slide in one by one, then the open panel.
+    // Web Animations rather than transition-delay, so no delay is left on the
+    // buttons' own hover/selected transitions afterwards.
+    const maps = document.querySelectorAll<HTMLElement>('.map[data-tabs]')
+    const html = document.documentElement
+    const still =
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !('IntersectionObserver' in window)
+    const enter = (map: HTMLElement) => {
+      // On a language switch what is on screen is already in place.
+      if (!html.classList.contains('lang-nav')) {
+        const ease = 'cubic-bezier(0.22, 1, 0.36, 1)'
+        const levels = [...map.querySelectorAll<HTMLElement>('.level')]
+        // The rail joining the levels (wide screens) grows down with them.
+        map.querySelector<HTMLElement>('.levels')?.animate(
           [
-            { opacity: 0, transform: 'translateX(-20px)' },
+            { transform: 'scaleY(0)', transformOrigin: 'top' },
+            { transform: 'scaleY(1)', transformOrigin: 'top' },
+          ],
+          {
+            duration: 300 + levels.length * 70,
+            delay: 150,
+            easing: ease,
+            fill: 'backwards',
+            pseudoElement: '::before',
+          },
+        )
+        levels.forEach((level, i) => {
+          level.animate(
+            [
+              { opacity: 0, transform: 'translateX(-20px)' },
+              { opacity: 1, transform: 'none' },
+            ],
+            { duration: 600, delay: 150 + i * 70, easing: ease, fill: 'backwards' },
+          )
+        })
+        map.querySelector<HTMLElement>('.dialog.is-active')?.animate(
+          [
+            { opacity: 0, transform: 'translateY(16px)' },
             { opacity: 1, transform: 'none' },
           ],
-          { duration: 600, delay: 150 + i * 70, easing: ease, fill: 'backwards' },
+          { duration: 700, delay: 250 + levels.length * 70, easing: ease, fill: 'backwards' },
         )
-      })
-      map.querySelector<HTMLElement>('.dialog.is-active')?.animate(
-        [
-          { opacity: 0, transform: 'translateY(16px)' },
-          { opacity: 1, transform: 'none' },
-        ],
-        { duration: 700, delay: 250 + levels.length * 70, easing: ease, fill: 'backwards' },
+      }
+      map.classList.add('lv-ready')
+    }
+    if (still) {
+      maps.forEach((map) => map.classList.add('lv-ready'))
+    } else {
+      const io = observe(
+        new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue
+              io.unobserve(entry.target)
+              enter(entry.target as HTMLElement)
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.1 },
+        ),
+        signal,
       )
-    }
-    map.classList.add('lv-ready')
-  }
-  if (still) {
-    maps.forEach((map) => map.classList.add('lv-ready'))
-  } else {
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue
-          io.unobserve(entry.target)
-          enter(entry.target as HTMLElement)
-        }
-      },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.1 },
-    )
-    maps.forEach((map) => io.observe(map))
-  }
-
-  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
-    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
-    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')!)!)
-
-    const select = (index: number, focus = false) => {
-      tabs.forEach((tab, i) => {
-        const active = i === index
-        tab.setAttribute('aria-selected', String(active))
-        tab.tabIndex = active ? 0 : -1
-        panels[i]!.classList.toggle('is-active', active)
-      })
-      if (focus) tabs[index]!.focus()
+      maps.forEach((map) => io.observe(map))
     }
 
-    tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => {
-        select(index)
-        // Phones stack the list above the panel: bring the chosen one in view.
-        if (window.matchMedia('(max-width: 55.99rem)').matches) {
-          panels[index]!.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-        }
-      })
-      tab.addEventListener('keydown', (event) => {
-        const keys: Record<string, number> = {
-          ArrowDown: index + 1,
-          ArrowRight: index + 1,
-          ArrowUp: index - 1,
-          ArrowLeft: index - 1,
-          Home: 0,
-          End: tabs.length - 1,
-        }
-        const next = keys[event.key]
-        if (next === undefined) return
-        event.preventDefault()
-        select((next + tabs.length) % tabs.length, true)
+    document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+      const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+      const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')!)!)
+
+      const select = (index: number, focus = false) => {
+        tabs.forEach((tab, i) => {
+          const active = i === index
+          tab.setAttribute('aria-selected', String(active))
+          tab.tabIndex = active ? 0 : -1
+          panels[i]!.classList.toggle('is-active', active)
+        })
+        if (focus) tabs[index]!.focus()
+      }
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => {
+          select(index)
+          // Phones stack the list above the panel: bring the chosen one in view.
+          if (window.matchMedia('(max-width: 55.99rem)').matches) {
+            panels[index]!.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+          }
+        })
+        tab.addEventListener('keydown', (event) => {
+          const keys: Record<string, number> = {
+            ArrowDown: index + 1,
+            ArrowRight: index + 1,
+            ArrowUp: index - 1,
+            ArrowLeft: index - 1,
+            Home: 0,
+            End: tabs.length - 1,
+          }
+          const next = keys[event.key]
+          if (next === undefined) return
+          event.preventDefault()
+          select((next + tabs.length) % tabs.length, true)
+        })
       })
     })
   })

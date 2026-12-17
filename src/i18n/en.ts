@@ -80,7 +80,7 @@ const en: typeof ptBR = {
 
   experience: {
     heading: 'Experience',
-    deck: 'From intern to development coordinator in 5 years, three of them leading a team, and what I shipped in each role.',
+    deck: 'From intern to development coordinator in {years} years, {leadYears} of them leading a team, and what I shipped in each role.',
     present: 'Present',
     currentBadge: 'Current role',
   },
@@ -133,23 +133,23 @@ const en: typeof ptBR = {
     heading: 'About',
     photoAlt: 'Jhonatan Azevedo wearing headphones, at work in the office',
     body: [
-      'I started as an intern in 2021 and now coordinate the development team. Along the way I went through junior, mid-level, tech lead and technology manager. That is five years of career, three of them in leadership roles.',
+      'I started as an intern in 2021 and now coordinate the development team. Along the way I went through junior, mid-level, tech lead and technology manager. That is {years} years of career, {leadYears} of them in leadership roles.',
       'I build APIs and integrations for tax calculation platforms and financial applications: Python with FastAPI, Flask and Django, .NET with DDD and Entity Framework Core, Go with Gin and Node.js with Express. Lately the focus is event-driven microservices, with RabbitMQ for messaging and Docker to orchestrate the services.',
       'Leading, to me, means defining architecture and standards, reviewing code and mentoring developers from junior to senior, and being the point of contact between engineering, product and business, turning requirements into technical solutions.',
     ],
     facts: {
       tenureLabel: 'Experience',
-      tenureValue: '5 years',
+      tenureValue: '{years} years',
       pathLabel: 'Path',
       pathValue: 'Intern → coordinator',
       leadershipLabel: 'Leadership',
-      leadershipValue: '3 years: Tech Lead, Technology Manager and Coordination',
+      leadershipValue: '{leadYears} years: Tech Lead, Technology Manager and Coordination',
       degreeLabel: 'Degree',
       degreeValue: 'Systems Analysis and Development, UNINTER Curitiba, 2021',
       postgradLabel: 'Postgraduate',
       postgradValue: 'Data Science and Artificial Intelligence, UNINTER Curitiba, 2026',
       ageLabel: 'Age',
-      ageValue: '27',
+      ageValue: '{age}',
     },
   },
 

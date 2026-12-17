@@ -3,6 +3,7 @@ import { Image } from 'astro:assets'
 
 import portraitDesk from '@/assets/images/portrait-desk.jpg'
 import SectionHeading from '@/components/SectionHeading.astro'
+import Since from '@/components/Since.astro'
 import { experience } from '@/data/experience'
 import { useI18n } from '@/i18n'
 import type { Locale } from '@/types/content'
@@ -40,7 +41,7 @@ const track = experience
 
     <div class="sheet">
       <div class="body" data-reveal>
-        {t.about.body.map((paragraph) => <p>{paragraph}</p>)}
+        {t.about.body.map((paragraph) => <p><Since text={paragraph} /></p>)}
       </div>
 
       <figure class="photo-wrap" data-reveal style="--reveal-delay: 80ms">
@@ -61,7 +62,9 @@ const track = experience
                 <dt>
                   <span class="dt-label">{fact.label}</span>
                 </dt>
-                <dd>{fact.value}</dd>
+                <dd>
+                  <Since text={fact.value} />
+                </dd>
               </div>
             ))
           }

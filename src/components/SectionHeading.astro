@@ -1,4 +1,6 @@
 ---
+import Since from './Since.astro'
+
 interface Props {
   kicker: string
   heading: string
@@ -15,7 +17,7 @@ const { kicker, heading, headingId, deck } = Astro.props
     <span>{kicker}</span>
   </p>
   <h2 id={headingId}>{heading}</h2>
-  {deck && <p class="deck">{deck}</p>}
+  {deck && <p class="deck"><Since text={deck} /></p>}
 </div>
 
 <style>

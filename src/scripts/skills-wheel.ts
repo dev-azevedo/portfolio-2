@@ -4,6 +4,8 @@
  * All skills are in the markup (Skills.astro); this only moves them.
  */
 
+import { observe, onPage } from './page'
+
 const STEP = 1200 // Time each skill holds the top, its turn included.
 const TURN = 550 // One step of the ring.
 const OPEN = 800 // Skills leave the centre.
@@ -43,7 +45,7 @@ function setupReveal(slot: HTMLElement, alt: HTMLElement): void {
   })
 }
 
-function setupWheel(wheel: HTMLElement): void {
+function setupWheel(wheel: HTMLElement, signal: AbortSignal): void {
   const stage = wheel.querySelector<HTMLElement>('[data-stage]')!
   const center = wheel.querySelector<HTMLElement>('[data-center]')!
   const groupLabel = wheel.querySelector<HTMLElement>('[data-center-group]')!
@@ -267,18 +269,22 @@ function setupWheel(wheel: HTMLElement): void {
   draw()
 
   // Runs only while on screen; the first time, that is also its entrance.
-  new IntersectionObserver(
-    ([entry]) => {
-      cancelAnimationFrame(frame)
-      if (!entry?.isIntersecting) return
-      lastTime = performance.now()
-      frame = requestAnimationFrame(tick)
-    },
-    { threshold: 0.2 },
+  observe(
+    new IntersectionObserver(
+      ([entry]) => {
+        cancelAnimationFrame(frame)
+        if (!entry?.isIntersecting) return
+        lastTime = performance.now()
+        frame = requestAnimationFrame(tick)
+      },
+      { threshold: 0.2 },
+    ),
+    signal,
   ).observe(stage)
+  // Swapped out (scripts/page.ts): stop the loop with the observer.
+  signal.addEventListener('abort', () => cancelAnimationFrame(frame), { once: true })
 }
 
-document.querySelectorAll<HTMLElement>('[data-wheel]').forEach(setupWheel)
-
-// Makes this file a module, so its names stay out of the global scope.
-export {}
+onPage((signal) => {
+  document.querySelectorAll<HTMLElement>('[data-wheel]').forEach((wheel) => setupWheel(wheel, signal))
+})
