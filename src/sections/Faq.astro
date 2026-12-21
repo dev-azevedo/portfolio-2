@@ -23,7 +23,9 @@ const { t, l } = useI18n(locale)
               <span>{l(item.question)}</span>
               <Icon name="lucide:chevron-down" class="chev" />
             </summary>
-            <p>{l(item.answer)}</p>
+            <div class="answer">
+              <p>{l(item.answer)}</p>
+            </div>
           </details>
         ))
       }
@@ -79,5 +81,49 @@ const { t, l } = useI18n(locale)
     padding-bottom: 1.25rem;
     color: var(--fg-2);
     max-width: var(--prose-max);
+  }
+
+  /* Opens to the height of its text, which settles in just behind; closes a
+     bit faster. Browsers without ::details-content open at once. */
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition:
+        grid-template-rows 300ms var(--ease-in-out),
+        content-visibility 300ms allow-discrete;
+    }
+
+    details[open]::details-content {
+      grid-template-rows: 1fr;
+      transition:
+        grid-template-rows 460ms var(--ease-out-quint),
+        content-visibility 460ms allow-discrete;
+    }
+
+    .answer {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .answer p {
+      opacity: 0;
+      transform: translateY(-10px);
+      transition:
+        opacity 160ms,
+        transform 300ms var(--ease-in-out);
+    }
+
+    details[open] .answer p {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity 320ms 90ms,
+        transform 460ms 60ms var(--ease-out-quint);
+    }
+
+    summary :global(.chev) {
+      transition: transform 460ms cubic-bezier(0.34, 1.45, 0.64, 1);
+    }
   }
 </style>

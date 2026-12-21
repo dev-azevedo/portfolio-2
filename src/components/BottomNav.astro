@@ -110,16 +110,168 @@ const { t } = Astro.props
     inset: -28px 0 0;
   }
 
-  /* --lift (0 to 1) and --label are set per frame by the script. */
+  /* --lift (0 to 1), --pull (-1 to 1) and --label are set per frame by the
+     script. */
   .glyph {
     color: color-mix(in oklab, var(--accent-fg) calc(var(--lift, 0) * 100%), var(--bar-icon));
-    transform: translateY(calc(-3px - var(--lift, 0) * 33px));
+    transform: translate(
+        calc(var(--pull, 0) * 26px),
+        calc(-3px - var(--lift, 0) * 33px)
+      )
+      rotate(calc(var(--pull, 0) * 38deg)) scale(calc(1 + var(--lift, 0) * 0.08));
   }
 
   .glyph :global(.icon) {
     display: block;
     width: 1.375rem;
     height: 1.375rem;
+  }
+
+  /* --- arrival: each icon does what it stands for, once --- */
+
+  @media (prefers-reduced-motion: no-preference) {
+    .glyph :global(.icon) {
+      overflow: visible;
+    }
+
+    .glyph :global(.icon *) {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    /* Services: the tiles pop in clockwise. */
+    [data-arrived] :global([data-icon='lucide:layout-grid'] rect) {
+      animation: bn-pop 420ms var(--ease-out-quint) backwards;
+    }
+
+    [data-arrived] :global([data-icon='lucide:layout-grid'] rect:nth-child(2)) {
+      animation-delay: 45ms;
+    }
+
+    [data-arrived] :global([data-icon='lucide:layout-grid'] rect:nth-child(3)) {
+      animation-delay: 90ms;
+    }
+
+    [data-arrived] :global([data-icon='lucide:layout-grid'] rect:nth-child(4)) {
+      animation-delay: 135ms;
+    }
+
+    /* Projects: the folder lands with weight and settles. */
+    [data-arrived] :global([data-icon='lucide:folder-kanban']) {
+      transform-origin: 50% 90%;
+      animation: bn-jelly 760ms ease-in-out;
+    }
+
+    /* How I work: the route is travelled from one stop to the other. */
+    [data-arrived] :global([data-icon='lucide:route'] path) {
+      stroke-dasharray: 51;
+      animation: bn-travel 480ms var(--ease-in-out) backwards;
+    }
+
+    [data-arrived] :global([data-icon='lucide:route'] circle) {
+      animation: bn-pop 380ms var(--ease-out-quint) backwards;
+    }
+
+    [data-arrived] :global([data-icon='lucide:route'] circle:last-child) {
+      animation-delay: 300ms;
+    }
+
+    /* Experience: the briefcase swings from its handle. */
+    [data-arrived] :global([data-icon='lucide:briefcase-business']) {
+      transform-origin: 50% 8%;
+      animation: bn-swing 1000ms ease-in-out;
+    }
+
+    /* Contact: the plane takes off and comes back around. */
+    [data-arrived] :global([data-icon='lucide:send']) {
+      animation: bn-fly 820ms 60ms;
+    }
+  }
+
+  @keyframes bn-pop {
+    0% {
+      transform: scale(0) rotate(-40deg);
+    }
+    55% {
+      transform: scale(1.22) rotate(6deg);
+    }
+    100% {
+      transform: none;
+    }
+  }
+
+  @keyframes bn-jelly {
+    0%,
+    100% {
+      transform: none;
+    }
+    22% {
+      transform: scale(0.86, 1.16);
+    }
+    45% {
+      transform: scale(1.16, 0.84);
+    }
+    65% {
+      transform: scale(0.95, 1.06);
+    }
+    82% {
+      transform: scale(1.03, 0.98);
+    }
+  }
+
+  @keyframes bn-travel {
+    from {
+      stroke-dashoffset: 51;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes bn-swing {
+    0%,
+    100% {
+      transform: none;
+    }
+    18% {
+      transform: rotate(-20deg);
+    }
+    40% {
+      transform: rotate(14deg);
+    }
+    60% {
+      transform: rotate(-8deg);
+    }
+    80% {
+      transform: rotate(4deg);
+    }
+  }
+
+  @keyframes bn-fly {
+    0% {
+      transform: none;
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+    }
+    14% {
+      transform: translate(-3px, 3px) scale(0.94);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+    }
+    42% {
+      transform: translate(15px, -15px) scale(0.6);
+      opacity: 0;
+      animation-timing-function: step-end;
+    }
+    43% {
+      transform: translate(-15px, 15px) scale(0.6) rotate(12deg);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    100% {
+      transform: none;
+      opacity: 1;
+    }
   }
 
   .label {

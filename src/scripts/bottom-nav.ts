@@ -15,6 +15,8 @@ const BOTTOM = 26
 const PAD = 52
 /** Closest the notch gets to the bar's ends without eating the corners. */
 const MIN_X = TOP + 40.3
+/** Keeps the stretched bubble inside the notch. */
+const MAX_STRETCH = 0.16
 
 interface Spring {
   value: number
@@ -78,12 +80,20 @@ export function mountBottomNav(signal: AbortSignal): BottomNav | null {
     const px = Math.min(width - MIN_X, Math.max(MIN_X, x.value))
     const amount = Math.min(1, Math.max(0, open.value))
     path!.setAttribute('d', barPath(width, px, amount))
-    bubble!.style.transform = `translateX(${px}px) scale(${amount})`
+    // Stretches with speed, like a drop, and rounds up again as it lands.
+    const stretch = 1 + Math.min(MAX_STRETCH, Math.abs(x.speed) / 5000)
+    bubble!.style.transform = `translateX(${px}px) scale(${amount * stretch}, ${amount / stretch})`
     links.forEach((link, i) => {
       // Icons ride up as the notch passes under them, so it never cuts one.
-      const near = Math.max(0, 1 - Math.abs(px - center(i)) / (step() * 0.8))
+      const offset = (px - center(i)) / step()
+      const near = Math.max(0, 1 - Math.abs(offset) / 0.7)
       const lift = near * near * (3 - 2 * near) * amount
       link.style.setProperty('--lift', lift.toFixed(3))
+      // Drawn towards the bubble and leaning into it: the way up is a curve.
+      link.style.setProperty('--pull', (offset * lift).toFixed(3))
+      if (i === active && lift > 0.3 && !link.hasAttribute('data-arrived')) {
+        link.setAttribute('data-arrived', '')
+      }
       link.style.setProperty('--label', i === active ? (lift ** 3).toFixed(3) : '0')
     })
   }
@@ -150,6 +160,7 @@ export function mountBottomNav(signal: AbortSignal): BottomNav | null {
     setCurrent(hash) {
       const next = links.findIndex((link) => link.hash === hash)
       if (next === active) return
+      links[active]?.removeAttribute('data-arrived')
       active = next
       update(false)
     },
