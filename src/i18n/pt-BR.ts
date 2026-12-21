@@ -20,8 +20,10 @@ const ptBR = {
 
   nav: {
     primary: 'Navegação principal',
-    open: 'Abrir menu',
-    close: 'Fechar menu',
+    open: 'Abrir opções',
+    close: 'Fechar opções',
+    options: 'Opções',
+    social: 'Redes',
     homeLabel: 'Jhonatan Azevedo, início da página',
     items: {
       services: 'Serviços',
@@ -165,12 +167,14 @@ const ptBR = {
   },
 
   theme: {
+    label: 'Tema',
     toDark: 'Ativar tema escuro',
     toLight: 'Ativar tema claro',
     system: 'Usar o tema do sistema',
   },
 
   lang: {
+    label: 'Idioma',
     group: 'Idioma do site',
   },
 

@@ -39,6 +39,13 @@ const { t } = useI18n(locale)
     transition: transform var(--dur) var(--ease);
   }
 
+  /* Above the bottom bar and its raised bubble (BottomNav.astro). */
+  @media (width < 64rem) {
+    .fab {
+      bottom: calc(7.625rem + env(safe-area-inset-bottom));
+    }
+  }
+
   /* Light theme: WhatsApp look, white glyph on green (--ok is the darker
      light-theme green, so white keeps enough contrast). */
   :global([data-theme='light']) .fab,

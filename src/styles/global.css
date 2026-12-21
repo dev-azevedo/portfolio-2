@@ -140,6 +140,13 @@
     overflow-x: clip;
   }
 
+  /* Cards waiting off to the side would widen the mobile viewport, and with
+     it everything fixed to its edges. The body's own clip goes to the
+     viewport, which mobile browsers still let grow. */
+  main {
+    overflow-x: clip;
+  }
+
   h1,
   h2,
   h3 {
@@ -554,11 +561,6 @@ html.lang-nav [data-reveal] {
     /* Close buttons: the X turns a quarter. */
     button:hover > [data-icon='lucide:x'] {
       transform: rotate(90deg);
-    }
-
-    /* Menu: the bars spread like a hand fan. */
-    button:hover > [data-icon='lucide:menu'] {
-      transform: scaleX(1.15);
     }
 
     /* Theme toggle: the sun turns, the moon rocks. */

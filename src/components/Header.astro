@@ -1,5 +1,4 @@
 ---
-import Icon from './Icon.astro'
 import SocialLinks from './SocialLinks.astro'
 import Toggles from './Toggles.astro'
 import { navItems } from '@/data/navigation'
@@ -40,33 +39,24 @@ const { t, locale } = Astro.props
         <Toggles t={t} locale={locale} />
       </div>
       <button type="button" class="menu-btn" data-nav-open aria-label={t.nav.open}>
-        <Icon name="lucide:menu" />
+        <span class="burger" aria-hidden="true"><i></i><i></i><i></i></span>
       </button>
     </div>
   </div>
 </header>
 
-<dialog id="nav-sheet" class="sheet" aria-label={t.nav.primary}>
+<!-- Below 64rem: settings and social links. The section links live in
+     BottomNav.astro. The sheet has its own copy of the menu button, right on
+     top of the header's, because the page behind a modal is inert. -->
+<dialog id="nav-sheet" class="sheet" aria-label={t.nav.options}>
+  <button type="button" class="menu-btn" data-nav-close aria-label={t.nav.close}>
+    <span class="burger" aria-hidden="true"><i></i><i></i><i></i></span>
+  </button>
   <div class="sheet-inner panel">
-    <div class="sheet-top">
-      <span class="kicker">MENU</span>
-      <button type="button" class="menu-btn" data-nav-close aria-label={t.nav.close}>
-        <Icon name="lucide:x" />
-      </button>
-    </div>
-    <ul class="sheet-links">
-      {
-        navItems.map((item) => (
-          <li>
-            <a href={item.href} data-nav-link>
-              {t.nav.items[item.id]}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-    <div class="sheet-tools">
-      <Toggles t={t} locale={locale} />
+    <p class="sheet-title">{t.nav.options}</p>
+    <Toggles t={t} locale={locale} rows />
+    <div class="sheet-social">
+      <span>{t.nav.social}</span>
       <SocialLinks locale={locale} />
     </div>
   </div>
@@ -156,8 +146,7 @@ const { t, locale } = Astro.props
     transition: opacity 200ms ease;
   }
 
-  .nav a,
-  .sheet-links a {
+  .nav a {
     display: inline-flex;
     align-items: center;
     gap: 0.4em;
@@ -173,8 +162,7 @@ const { t, locale } = Astro.props
     font-weight: 500;
   }
 
-  .nav a[aria-current='true'],
-  .sheet-links a[aria-current='true'] {
+  .nav a[aria-current='true'] {
     color: var(--fg);
   }
 
@@ -205,9 +193,86 @@ const { t, locale } = Astro.props
     border-radius: var(--radius-pill);
   }
 
-  .menu-btn :global(.icon) {
-    width: 1.5rem;
-    height: 1.5rem;
+  /* Hamburger to X. Opening: the bars meet in the middle, then turn.
+     Closing: they turn back, then part. */
+  .burger {
+    position: relative;
+    width: 20px;
+    height: 16px;
+  }
+
+  .burger i {
+    position: absolute;
+    top: 7px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition:
+      rotate 200ms var(--ease-in-out),
+      translate 220ms 180ms var(--ease-out-quint),
+      scale 160ms 200ms;
+  }
+
+  .burger i:nth-child(1) {
+    translate: 0 -7px;
+  }
+
+  .burger i:nth-child(3) {
+    translate: 0 7px;
+  }
+
+  .sheet[open] .burger i {
+    translate: 0 0;
+    transition:
+      translate 160ms var(--ease-in-out),
+      rotate 380ms 140ms cubic-bezier(0.34, 1.45, 0.64, 1),
+      scale 100ms 100ms;
+  }
+
+  .sheet[open] .burger i:nth-child(1) {
+    rotate: 45deg;
+  }
+
+  .sheet[open] .burger i:nth-child(2) {
+    scale: 0 1;
+  }
+
+  .sheet[open] .burger i:nth-child(3) {
+    rotate: -45deg;
+  }
+
+  @starting-style {
+    .sheet[open] .burger i {
+      rotate: 0deg;
+      scale: 1;
+    }
+
+    .sheet[open] .burger i:nth-child(1) {
+      translate: 0 -7px;
+      rotate: 0deg;
+    }
+
+    .sheet[open] .burger i:nth-child(2) {
+      scale: 1;
+    }
+
+    .sheet[open] .burger i:nth-child(3) {
+      translate: 0 7px;
+      rotate: 0deg;
+    }
+  }
+
+  /* The header's own button steps aside until the sheet's one is a
+     hamburger again. Opacity, not visibility: it must take focus back. */
+  .header .menu-btn {
+    transition: opacity 0s 420ms;
+  }
+
+  :global(html:has(#nav-sheet[open])) .header .menu-btn {
+    opacity: 0;
+    transition: none;
   }
 
   @media (min-width: 64rem) {
@@ -228,14 +293,30 @@ const { t, locale } = Astro.props
   /* --- sheet --- */
 
   .sheet {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 60;
     width: 100%;
     max-width: none;
     max-height: none;
     margin: 0;
-    padding: calc(env(safe-area-inset-top) + 0.75rem) var(--gutter) 0;
+    padding: calc(env(safe-area-inset-top) + 0.375rem) 0.5rem 0;
     background: transparent;
     color: var(--fg);
     border: 0;
+    overflow: visible;
+    /* Stays rendered while the exit plays. */
+    transition:
+      display 420ms allow-discrete,
+      overlay 420ms allow-discrete;
+  }
+
+  /* Same spot as the header's button. */
+  .sheet > .menu-btn {
+    position: absolute;
+    z-index: 1;
+    top: calc(env(safe-area-inset-top) + (var(--header-h) - 2.75rem) / 2);
+    right: max(var(--gutter), env(safe-area-inset-left));
   }
 
   .sheet::backdrop {
@@ -258,85 +339,74 @@ const { t, locale } = Astro.props
   }
 
   .sheet-inner {
-    padding: 1.25rem;
-    display: grid;
-    gap: 1.25rem;
-    transform: translateY(-12px);
+    --edge: calc(max(var(--gutter), env(safe-area-inset-left)) - 0.5rem);
+
+    padding: 0 var(--edge) 0.5rem 1.25rem;
+    transform: scale(0.88);
+    transform-origin: calc(100% - var(--edge) - 1.375rem) 1.625rem;
     opacity: 0;
     transition:
-      transform 280ms var(--ease-out-quint),
-      opacity 280ms var(--ease-out-quint);
+      transform 240ms 40ms cubic-bezier(0.5, 0, 0.75, 0),
+      opacity 180ms 60ms;
   }
 
   .sheet[open] .sheet-inner {
     transform: none;
     opacity: 1;
+    transition:
+      transform 400ms var(--ease-out-quint),
+      opacity 200ms;
   }
 
   @starting-style {
     .sheet[open] .sheet-inner {
-      transform: translateY(-12px);
+      transform: scale(0.88);
       opacity: 0;
     }
   }
 
-  .sheet-top {
+  .sheet-title,
+  .sheet-social,
+  .sheet-inner :global(.field) {
+    min-height: 3.25rem;
+    font-size: var(--text-sm);
+  }
+
+  .sheet-title,
+  .sheet-social {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
   }
 
-  /* Settings and contact as one bordered block: language, theme and the
-     social icons, each row spread evenly across the width. */
-  .sheet-tools {
-    display: grid;
-    border: 1px solid var(--line-strong);
-    border-radius: calc(var(--radius) * 0.8);
+  .sheet-title {
+    font-size: 1rem;
+    font-weight: 600;
   }
 
-  .sheet-tools > :global(*) {
-    padding: 0.5rem;
-  }
-
-  .sheet-tools > :global(* + *) {
+  .sheet-social,
+  .sheet-inner :global(.field) {
     border-top: 1px solid var(--line);
   }
 
-  /* PT, EN and the theme button in three equal thirds (the language nav
-     spans two of them), social icons spread evenly below. */
-  .sheet-tools :global(.toggles) {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
-    justify-items: center;
+  .sheet-inner :global(.socials) {
+    gap: 0;
   }
 
-  /* No replay button with reduced motion (Toggles.astro). */
+  .sheet-inner :global(.social) {
+    border: 0;
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .sheet-tools :global(.toggles) {
-      grid-template-columns: 2fr 1fr;
+    .sheet,
+    .sheet::backdrop,
+    .sheet-inner,
+    .sheet[open] .sheet-inner,
+    .burger i,
+    .sheet[open] .burger i,
+    .header .menu-btn {
+      transition: none;
     }
-  }
-
-  .sheet-tools :global(.lang) {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    justify-items: center;
-    width: 100%;
-  }
-
-  .sheet-tools :global(.socials) {
-    justify-content: space-evenly;
-  }
-
-  .sheet-links {
-    display: grid;
-    gap: 0.25rem;
-  }
-
-  .sheet-links a {
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    padding-inline: 0.25rem;
   }
 
   :global(html:has(dialog[open])) {

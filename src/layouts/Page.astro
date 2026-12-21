@@ -1,5 +1,6 @@
 ---
 import Base from './Base.astro'
+import BottomNav from '@/components/BottomNav.astro'
 import Footer from '@/components/Footer.astro'
 import Header from '@/components/Header.astro'
 import WhatsAppFab from '@/components/WhatsAppFab.astro'
@@ -46,6 +47,7 @@ const t = messages[locale]
     <Contact locale={locale} />
   </main>
   <Footer locale={locale} />
+  <BottomNav t={t} />
   <WhatsAppFab locale={locale} />
 </Base>
 

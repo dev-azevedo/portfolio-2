@@ -16,8 +16,10 @@ const en: typeof ptBR = {
 
   nav: {
     primary: 'Main navigation',
-    open: 'Open menu',
-    close: 'Close menu',
+    open: 'Open options',
+    close: 'Close options',
+    options: 'Options',
+    social: 'Social',
     homeLabel: 'Jhonatan Azevedo, back to top',
     items: {
       services: 'Services',
@@ -162,12 +164,14 @@ const en: typeof ptBR = {
   },
 
   theme: {
+    label: 'Theme',
     toDark: 'Switch to dark theme',
     toLight: 'Switch to light theme',
     system: 'Use system theme',
   },
 
   lang: {
+    label: 'Language',
     group: 'Site language',
   },
 

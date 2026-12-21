@@ -40,7 +40,7 @@ src/
   i18n/              textos da interface em pt-BR.ts e en.ts
   layouts/           Base (head, SEO, script pré-paint) e Page (monta as seções)
   pages/             index.astro (pt-BR), en/index.astro, 404.astro
-  scripts/           app.ts (tema, idioma, reveal, scroll-spy, menu)
+  scripts/           app.ts (tema, idioma, reveal, scroll-spy, menu); bottom-nav.ts (barra inferior do mobile); glide.ts (rolagem suave dos links internos)
   sections/          Hero, Experience, Projects, Skills, About, Contact
   styles/global.css  tokens e primitivas compartilhadas
 ```

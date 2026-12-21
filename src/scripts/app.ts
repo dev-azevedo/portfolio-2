@@ -1,4 +1,6 @@
 import { REPLAY_KEY, logoHome, logoToScreen, orbitDot, runIntro } from './intro'
+import { mountBottomNav } from './bottom-nav'
+import { GLIDE_END } from './glide'
 import { observe, onPage, remount } from './page'
 
 import { yearsSince } from '@/data/profile'
@@ -342,9 +344,11 @@ onPage((signal) => {
 
   const navPill = document.querySelector<HTMLElement>('[data-nav-pill]')
   const deskLinks = [...document.querySelectorAll<HTMLAnchorElement>('.nav [data-nav-link]')]
+  const bottomNav = mountBottomNav(signal)
   // While a nav click scrolls the page, the pill stays on the clicked item
   // instead of hopping across every section on the way.
   let navLocked = false
+  let releaseLock: (() => void) | undefined
 
   function placePill(jump = false): void {
     if (!navPill) return
@@ -369,18 +373,25 @@ onPage((signal) => {
       else link.removeAttribute('aria-current')
     })
     placePill()
+    bottomNav?.setCurrent(hash)
   }
 
-  deskLinks.forEach((link) => {
+  ;[...deskLinks, ...(bottomNav?.links ?? [])].forEach((link) => {
     link.addEventListener('click', () => {
       setCurrent(link.hash)
+      releaseLock?.() // a second click outlives the first one's timer
       navLocked = true
+      // A glide moves in steps and may fire scrollend on each one.
+      const landed = reducedMotion.matches ? 'scrollend' : GLIDE_END
       const unlock = () => {
+        clearTimeout(timer)
+        releaseLock = undefined
         navLocked = false
-        removeEventListener('scrollend', unlock)
+        removeEventListener(landed, unlock)
       }
-      addEventListener('scrollend', unlock, { signal })
-      setTimeout(unlock, 1500) // no scrollend (old browsers, already there)
+      releaseLock = unlock
+      addEventListener(landed, unlock, { signal })
+      const timer = setTimeout(unlock, 2500) // neither event came (old browsers, already there)
     })
   })
   addEventListener('resize', () => placePill(true), { signal })
